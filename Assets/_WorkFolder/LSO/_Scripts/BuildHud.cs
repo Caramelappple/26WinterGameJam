@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class BuildHud : MonoBehaviour
+{
+    [Header("연결")]
+    [SerializeField] private Economy economy;
+    [SerializeField] private BuildSystem buildSystem;
+    [SerializeField] private BuildController controller;
+    [SerializeField] private BuildingButton[] buttons;
+
+    [Header("정보창")]
+    [SerializeField] private GameObject infoPanel;
+    [SerializeField] private TMP_Text infoLabel;
+    [SerializeField] private TMP_Text networkLabel;
+
+    [Header("습격")]
+    [SerializeField] private RaidSystem raidSystem;
+    [SerializeField] private Button dayButton;
+    [SerializeField] private TMP_Text dayLabel;
+
+    [Header("등대")]
+    [SerializeField] private Lighthouse lighthouse;
+    [SerializeField] private Button repairButton;
+    [SerializeField] private TMP_Text repairLabel;
+
+    private readonly List<SynergyLink> _added = new();
+    private readonly StringBuilder _text = new();
+
+    private BuildingSO _selected;
+    private IslandTile _hovered;
+
+    private void OnEnable()
+    {
+        economy.OnChanged += Refresh;
+        controller.OnSelected += HandleSelected;
+        controller.OnHovered += HandleHovered;
+        dayButton.onClick.AddListener(raidSystem.StartRaid);
+        repairButton.onClick.AddListener(lighthouse.Repair);
+        raidSystem.OnChanged += Refresh;
+        lighthouse.Health.OnHealthChanged += HandleHealthChanged;
+
+        foreach (BuildingButton button in buttons)
+            button.OnClicked += controller.Select;
+    }
+
+    private void OnDisable()
+    {
+        economy.OnChanged -= Refresh;
+        controller.OnSelected -= HandleSelected;
+        controller.OnHovered -= HandleHovered;
+        dayButton.onClick.RemoveListener(raidSystem.StartRaid);
+        repairButton.onClick.RemoveListener(lighthouse.Repair);
+        raidSystem.OnChanged -= Refresh;
+        lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
+
+        foreach (BuildingButton button in buttons)
+            button.OnClicked -= controller.Select;
+    }
+
+    private void Start() => Refresh();
+
+    private void HandleSelected(BuildingSO source)
+    {
+        _selected = source;
+        Refresh();
+    }
+
+    private void HandleHovered(IslandTile tile)
+    {
+        _hovered = tile;
+        RefreshInfo();
+    }
+
+    private void Refresh()
+    {
+        foreach (BuildingButton button in buttons)
+            button.Refresh(button.Source == _selected);
+
+        RefreshRaid();
+        RefreshLighthouse();
+        RefreshNetwork();
+        RefreshInfo();
+    }
+
+    private void HandleHealthChanged(float before, float current, float max) => RefreshLighthouse();
+
+    private void RefreshRaid()
+    {
+        dayButton.interactable = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
+        dayLabel.text = GetRaidText();
+    }
+
+    private string GetRaidText()
+    {
+        if (raidSystem.IsWon) return "승리";
+        if (raidSystem.IsLost) return "패배";
+        if (raidSystem.IsBattle) return "전투 중";
+
+        RaidSO raid = raidSystem.NextRaid;
+        return $"습격 시작\n{GetDirectionName(raid.Direction)}쪽 {raid.ShipCount}척 · +{economy.NextIncome} 코인";
+    }
+
+    private static string GetDirectionName(RaidDirection direction) => direction switch
+    {
+        RaidDirection.North => "북",
+        RaidDirection.East => "동",
+        RaidDirection.South => "남",
+        _ => "서"
+    };
+
+    private void RefreshLighthouse()
+    {
+        repairButton.interactable = !raidSystem.IsBattle && !raidSystem.IsLost && lighthouse.CanRepair;
+        repairLabel.text = $"등대 {lighthouse.Health.CurrentHealth:0}/{lighthouse.Health.MaxHealth:0}\n수리 {lighthouse.RepairCost} 코인 (+{lighthouse.RepairAmount:0})";
+    }
+
+    private void RefreshNetwork()
+    {
+        _text.Clear();
+        _text.Append($"시너지 네트워크 {economy.Links.Count}");
+
+        foreach (SynergySO synergy in economy.Synergies)
+        {
+            int count = 0;
+            foreach (SynergyLink link in economy.Links)
+            {
+                if (link.Synergy == synergy)
+                    count++;
+            }
+
+            string color = ColorUtility.ToHtmlStringRGB(synergy.Color);
+            _text.Append($"\n<color=#{color}>●</color> {synergy.Title}  {count}");
+        }
+
+        networkLabel.text = _text.ToString();
+    }
+
+    // 지어진 건물, 배치 미리보기, 선택한 건물 순으로 보여준다
+    private void RefreshInfo()
+    {
+        bool isOccupied = _hovered is not null && _hovered.IsOccupied;
+        infoPanel.SetActive(isOccupied || _selected);
+        _text.Clear();
+
+        if (isOccupied)
+            WriteBuilding(_hovered.Building);
+        else if (_selected && _hovered is not null)
+            WritePreview();
+        else if (_selected)
+            _text.Append($"{_selected.BuildingName}\n건설비 {_selected.Cost}\n{_selected.Description}\n\n빈 칸에 올리면 예상 효과가 보입니다");
+
+        infoLabel.text = _text.ToString();
+    }
+
+    private void WriteBuilding(Building building)
+    {
+        _text.Append($"{building.Source.BuildingName} · {building.Tile.Terrain.TerrainName}\n");
+        WriteStats(building.Source, economy.GetStats(building));
+        _text.Append($"\n\n{building.Source.Description}");
+    }
+
+    private void WritePreview()
+    {
+        _text.Append($"{_selected.BuildingName} · {_hovered.Terrain.TerrainName}\n");
+
+        BuildResult result = buildSystem.Evaluate(_hovered, _selected);
+        if (result != BuildResult.Success)
+        {
+            _text.Append($"<color=#FFB29E>{BuildController.GetMessage(result)}</color>");
+            return;
+        }
+
+        BuildingStats stats = economy.Preview(_selected, _hovered, _added, out int gain);
+        _text.Append($"하루 수입 +{gain}\n");
+
+        foreach (SynergyLink link in _added)
+        {
+            string color = ColorUtility.ToHtmlStringRGB(link.Synergy.Color);
+            _text.Append($"<color=#{color}>{link.Synergy.Title}: {link.Synergy.Label}</color>\n");
+        }
+
+        if (_added.Count == 0)
+            _text.Append("추가 시너지 없음\n");
+
+        if (_selected.Range > 0f)
+            WriteStats(_selected, stats);
+    }
+
+    private void WriteStats(BuildingSO source, BuildingStats stats)
+    {
+        if (!source.IsAttacker)
+        {
+            _text.Append($"하루 수입 +{stats.Income}");
+            return;
+        }
+
+        _text.Append($"사거리 {stats.Range:0.0} · 피해 {stats.Damage:0}\n{stats.Delay:0.00}초마다 발사");
+
+        if (source.SplashRadius > 0f)
+            _text.Append($"\n주변 피해 {source.SplashDamage:0}");
+
+        if (stats.FirstHit > 0f)
+            _text.Append($"\n첫 타격 +{stats.FirstHit:0}");
+    }
+}

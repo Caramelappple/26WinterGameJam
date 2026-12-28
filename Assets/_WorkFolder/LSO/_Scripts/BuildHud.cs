@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ public sealed class BuildHud : MonoBehaviour
     private const float MaxSlotWidth = 184f;
     private const float MaxSlotsWidth = 1148f;
     private const float BarPadding = 46f;
+    private const float RingTime = 0.4f;
 
     [Header("연결")]
     [SerializeField] private Economy economy;
@@ -43,6 +45,7 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private Button repairButton;
     [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private TMP_Text repairLabel;
+    [SerializeField] private Image healthRing;
 
     private readonly List<SynergyLink> _added = new();
     private readonly List<GameObject> _waveMarks = new();
@@ -181,6 +184,8 @@ public sealed class BuildHud : MonoBehaviour
     {
         repairButton.interactable = !raidSystem.IsBattle && !raidSystem.IsLost && lighthouse.CanRepair;
         healthLabel.text = $"{lighthouse.Health.CurrentHealth:0}/{lighthouse.Health.MaxHealth:0}";
+        healthRing.DOKill();
+        healthRing.DOFillAmount(lighthouse.Health.CurrentHealth / lighthouse.Health.MaxHealth, RingTime).SetLink(gameObject);
 
         bool isDamaged = lighthouse.Health.CurrentHealth < lighthouse.Health.MaxHealth;
         repairLabel.text = isDamaged ? $"수리 {lighthouse.RepairCost} 코인 (+{lighthouse.RepairAmount:0})" : "";

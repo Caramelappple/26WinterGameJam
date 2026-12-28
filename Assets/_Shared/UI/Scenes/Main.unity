@@ -224,6 +224,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5200000000000007919, guid: a7b650f70f5849b438c2359553b10dd0, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8877407694189815600, guid: a7b650f70f5849b438c2359553b10dd0, type: 3}
       propertyPath: m_Name
       value: SystemUI

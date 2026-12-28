@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Systems.PoolingListSO
   list:
   - {fileID: 11400000, guid: 6ae677263d573214bb7d78967bb29418, type: 2}
+  - {fileID: 11400000, guid: fad2c46429934354f9344ea9f4eb4500, type: 2}
+  - {fileID: 11400000, guid: 2ffc203dd1c72e749abbe40e82203756, type: 2}

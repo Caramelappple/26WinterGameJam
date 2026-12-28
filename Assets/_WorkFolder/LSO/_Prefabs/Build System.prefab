@@ -281,6 +281,7 @@ MonoBehaviour:
     m_Bits: 4294967291
   island: {fileID: 0}
   grid: {fileID: 4743571831654455836}
+  uiManager: {fileID: 0}
   buildings:
   - {fileID: 11400000, guid: 40439fbd2380e4b41b74e1dc6c2c8f81, type: 2}
   - {fileID: 11400000, guid: c84a9dbd679b1e44e994ea92504a5899, type: 2}
@@ -359,8 +360,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 58b3d15bdf06fa04e815ae51c378b9aa, type: 2}
   shipData: {fileID: 11400000, guid: 88bdaa87e5555a1458c0b6fba70946b6, type: 2}
   cannonball: {fileID: 11400000, guid: 2ffc203dd1c72e749abbe40e82203756, type: 2}
-  clearChannel: {fileID: 11400000, guid: 8bfa7ad7fb028464cacf3df7d01af715, type: 2}
-  failChannel: {fileID: 11400000, guid: 68628b279eaf72d4a9f88b4850240cbb, type: 2}
+  clearChannel: {fileID: 11400000, guid: 0c1edf28b3576c94b8d387d9c6056715, type: 2}
+  failChannel: {fileID: 11400000, guid: 996101d00b96de042b9b323c55c3b8e9, type: 2}
 --- !u!1001 &58337473439824969
 PrefabInstance:
   m_ObjectHideFlags: 0

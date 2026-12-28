@@ -142,6 +142,7 @@ public sealed class RaidSystem : MonoBehaviour
         {
             _index++;
             buildSystem.IsLocked = false;
+            economy.CompleteRaid();
         }
         else
         {
@@ -149,7 +150,6 @@ public sealed class RaidSystem : MonoBehaviour
             clearChannel.Raise(Mathf.CeilToInt(lighthouse.Health.CurrentHealth));
         }
 
-        economy.CompleteRaid();
         OnChanged?.Invoke();
     }
 

@@ -956,6 +956,10 @@ PrefabInstance:
       propertyPath: raidSystem
       value: 
       objectReference: {fileID: 4988369573378949403}
+    - target: {fileID: 4603149893732550730, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: island
+      value: 
+      objectReference: {fileID: 320883366}
     - target: {fileID: 4743571831654455836, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: island
       value: 

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
   <BuildingName>k__BackingField: Catapult
   <Prefab>k__BackingField: {fileID: 2771627883318192973, guid: a19c63292c7ddb7478afd68c57d4d7f1, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: e00b2b4bb04e0654bbb0559694ea48c7, type: 3}
   <Description>k__BackingField: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uBC30\uC640 \uC8FC\uBCC0
     \uD568\uC120\uC5D0 \uD53C\uD574"
   <Cost>k__BackingField: 42

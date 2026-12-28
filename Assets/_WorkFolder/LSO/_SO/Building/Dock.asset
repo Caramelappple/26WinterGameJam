@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
   <BuildingName>k__BackingField: Dock
   <Prefab>k__BackingField: {fileID: 3662025347412384105, guid: 58caabf6ad1a78d48b193439b2a14eaf, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: 313803319bb8d7540966a712d42f286a, type: 3}
   <Description>k__BackingField: "\uD574\uC548 \uC804\uC6A9 \xB7 \uAE30\uBCF8 \uC218\uC785
     +12\n\uC8FC\uBCC0 House \uC218\uC785 +6"
   <Cost>k__BackingField: 22
@@ -21,6 +22,9 @@ MonoBehaviour:
   <Range>k__BackingField: 0
   <Damage>k__BackingField: 0
   <Delay>k__BackingField: 0
+  <Priority>k__BackingField: 0
+  <SplashRadius>k__BackingField: 0
+  <SplashDamage>k__BackingField: 0
   maxSlope: 0.4
   terrains:
   - {fileID: 11400000, guid: cc9587a60365d024e9a8d4b6034c9031, type: 2}

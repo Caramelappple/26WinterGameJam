@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
   <BuildingName>k__BackingField: Smithy
   <Prefab>k__BackingField: {fileID: 2043718622894455522, guid: 777ab9ddb0a562c4e8c35dad79ce3537, type: 3}
+  <Icon>k__BackingField: {fileID: 21300000, guid: 14dc806b71f9cbc45aaafa47ec117904, type: 3}
   <Description>k__BackingField: "\uD3C9\uC9C0\xB7\uAD6C\uB989\nMarket, Smithy, \uACF5\uACA9
     \uC2DC\uC124\uC774 \uC77C\uC9C1\uC120\uC774\uBA74\n\uCCAB \uD0C0\uACA9 +8"
   <Cost>k__BackingField: 22

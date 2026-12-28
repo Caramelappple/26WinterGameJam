@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DevLib.EventChannel;
 using DevLib.InputSO;
 using UI;
@@ -34,6 +35,8 @@ public sealed class BuildController : MonoBehaviour
     private Vector2 _pressPoint;
     private bool _isDragging;
     private IslandTile _notified;
+
+    public IReadOnlyList<BuildingSO> Buildings => buildings;
 
     public event Action<BuildingSO> OnSelected;
     public event Action<IslandTile> OnHovered;

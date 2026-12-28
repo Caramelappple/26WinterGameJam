@@ -505,6 +505,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 8167704363550388218, guid: 46d3db8ef347bb54d8b82c846d83e2a4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8435275869166155722, guid: 46d3db8ef347bb54d8b82c846d83e2a4, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -652,6 +656,28 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &2065335186 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7906974182946048811, guid: 46d3db8ef347bb54d8b82c846d83e2a4, type: 3}
+  m_PrefabInstance: {fileID: 2065335181}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62ebed18f97547447840994670f8e5e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameModules.UI.UIPanel
+--- !u!114 &2065335187 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1003157753736493298, guid: 46d3db8ef347bb54d8b82c846d83e2a4, type: 3}
+  m_PrefabInstance: {fileID: 2065335181}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62ebed18f97547447840994670f8e5e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameModules.UI.UIPanel
 --- !u!1001 &1053925408936454271
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -857,6 +883,38 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 2065335182}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Open
+      objectReference: {fileID: 0}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: UI.UIManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
+      value: 
+      objectReference: {fileID: 2065335187}
+    - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UI.UIPanel, Assembly-CSharp
+      objectReference: {fileID: 0}
     - target: {fileID: 7172675334515615875, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
@@ -864,6 +922,38 @@ PrefabInstance:
     - target: {fileID: 7501002852755056999, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_Name
       value: Build System
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 2065335182}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Open
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: UI.UIManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
+      value: 
+      objectReference: {fileID: 2065335186}
+    - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UI.UIPanel, Assembly-CSharp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -8,9 +8,7 @@ using UnityEngine.UI;
 public sealed class BuildHud : MonoBehaviour
 {
     private const int WavesPerBar = 5;
-    private const float MaxSlotWidth = 184f;
-    private const float MaxSlotsWidth = 1148f;
-    private const float BarPadding = 46f;
+    private const int SlotsPerPage = 5;
     private const float RingTime = 0.4f;
 
     [Header("연결")]
@@ -20,8 +18,9 @@ public sealed class BuildHud : MonoBehaviour
 
     [Header("건설 바")]
     [SerializeField] private BuildingButton buttonPrefab;
-    [SerializeField] private RectTransform buildBar;
     [SerializeField] private Transform slotRow;
+    [SerializeField] private Button prevButton;
+    [SerializeField] private Button nextButton;
 
     [Header("상단")]
     [SerializeField] private TMP_Text coinLabel;
@@ -54,11 +53,13 @@ public sealed class BuildHud : MonoBehaviour
 
     private BuildingSO _selected;
     private IslandTile _hovered;
+    private int _page;
 
     private void Awake()
     {
         CreateWaveMarks();
         CreateButtons();
+        ShowPage(0);
     }
 
     private void CreateWaveMarks()
@@ -77,16 +78,30 @@ public sealed class BuildHud : MonoBehaviour
     private void CreateButtons()
     {
         IReadOnlyList<BuildingSO> buildings = controller.Buildings;
-        float slotWidth = Mathf.Min(MaxSlotWidth, MaxSlotsWidth / buildings.Count);
-        buildBar.sizeDelta = new Vector2(slotWidth * buildings.Count + BarPadding, buildBar.sizeDelta.y);
 
         for (int i = 0; i < buildings.Count; i++)
         {
             BuildingButton button = Instantiate(buttonPrefab, slotRow);
-            button.Initialize(buildings[i], i > 0);
+            button.Initialize(buildings[i], i % SlotsPerPage > 0);
             _buttons.Add(button);
         }
     }
+
+    private void ShowPage(int page)
+    {
+        int lastPage = (_buttons.Count - 1) / SlotsPerPage;
+        _page = Mathf.Clamp(page, 0, lastPage);
+
+        for (int i = 0; i < _buttons.Count; i++)
+            _buttons[i].gameObject.SetActive(i / SlotsPerPage == _page);
+
+        prevButton.interactable = _page > 0;
+        nextButton.interactable = _page < lastPage;
+    }
+
+    private void ShowPrevPage() => ShowPage(_page - 1);
+
+    private void ShowNextPage() => ShowPage(_page + 1);
 
     private void OnEnable()
     {
@@ -95,6 +110,8 @@ public sealed class BuildHud : MonoBehaviour
         controller.OnHovered += HandleHovered;
         dayButton.onClick.AddListener(raidSystem.StartRaid);
         repairButton.onClick.AddListener(lighthouse.Repair);
+        prevButton.onClick.AddListener(ShowPrevPage);
+        nextButton.onClick.AddListener(ShowNextPage);
         raidSystem.OnChanged += Refresh;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
 
@@ -109,6 +126,8 @@ public sealed class BuildHud : MonoBehaviour
         controller.OnHovered -= HandleHovered;
         dayButton.onClick.RemoveListener(raidSystem.StartRaid);
         repairButton.onClick.RemoveListener(lighthouse.Repair);
+        prevButton.onClick.RemoveListener(ShowPrevPage);
+        nextButton.onClick.RemoveListener(ShowNextPage);
         raidSystem.OnChanged -= Refresh;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
 
@@ -121,6 +140,11 @@ public sealed class BuildHud : MonoBehaviour
     private void HandleSelected(BuildingSO source)
     {
         _selected = source;
+
+        int index = _buttons.FindIndex(button => button.Source == source);
+        if (index >= 0)
+            ShowPage(index / SlotsPerPage);
+
         Refresh();
     }
 

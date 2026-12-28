@@ -157,6 +157,8 @@ public sealed class CameraRig : MonoBehaviour
         _yaw = Mathf.Lerp(_yaw, _targetYaw, ratio);
         transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
 
+        //멀리 볼 때 화면 아래가 잘리지 않게
+        _targetPitch = Mathf.Max(_targetPitch, Mathf.Atan(_targetZoom / distance) * Mathf.Rad2Deg);
         _pitch = Mathf.Lerp(_pitch, _targetPitch, ratio);
         Quaternion tilt = Quaternion.Euler(_pitch, 0f, 0f);
         view.transform.SetLocalPositionAndRotation(tilt * Vector3.back * distance, tilt);

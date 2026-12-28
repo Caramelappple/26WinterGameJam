@@ -6,11 +6,26 @@ using UnityEngine.UI;
 
 public sealed class BuildHud : MonoBehaviour
 {
+    private const int WavesPerBar = 5;
+    private const float MaxSlotWidth = 184f;
+    private const float MaxSlotsWidth = 1148f;
+    private const float BarPadding = 46f;
+
     [Header("연결")]
     [SerializeField] private Economy economy;
     [SerializeField] private BuildSystem buildSystem;
     [SerializeField] private BuildController controller;
-    [SerializeField] private BuildingButton[] buttons;
+
+    [Header("건설 바")]
+    [SerializeField] private BuildingButton buttonPrefab;
+    [SerializeField] private RectTransform buildBar;
+    [SerializeField] private Transform slotRow;
+
+    [Header("상단")]
+    [SerializeField] private TMP_Text coinLabel;
+    [SerializeField] private TMP_Text incomeLabel;
+    [SerializeField] private TMP_Text waveLabel;
+    [SerializeField] private Transform waveBar;
 
     [Header("정보창")]
     [SerializeField] private GameObject infoPanel;
@@ -21,17 +36,54 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private RaidSystem raidSystem;
     [SerializeField] private Button dayButton;
     [SerializeField] private TMP_Text dayLabel;
+    [SerializeField] private TMP_Text raidLabel;
 
     [Header("등대")]
     [SerializeField] private Lighthouse lighthouse;
     [SerializeField] private Button repairButton;
+    [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private TMP_Text repairLabel;
 
     private readonly List<SynergyLink> _added = new();
+    private readonly List<GameObject> _waveMarks = new();
+    private readonly List<BuildingButton> _buttons = new();
     private readonly StringBuilder _text = new();
 
     private BuildingSO _selected;
     private IslandTile _hovered;
+
+    private void Awake()
+    {
+        CreateWaveMarks();
+        CreateButtons();
+    }
+
+    private void CreateWaveMarks()
+    {
+        Transform row = waveBar.parent;
+        for (int i = WavesPerBar; i < raidSystem.WaveCount; i += WavesPerBar)
+            Instantiate(waveBar, row);
+
+        foreach (Transform bar in row)
+        {
+            foreach (Transform mark in bar)
+                _waveMarks.Add(mark.gameObject);
+        }
+    }
+
+    private void CreateButtons()
+    {
+        IReadOnlyList<BuildingSO> buildings = controller.Buildings;
+        float slotWidth = Mathf.Min(MaxSlotWidth, MaxSlotsWidth / buildings.Count);
+        buildBar.sizeDelta = new Vector2(slotWidth * buildings.Count + BarPadding, buildBar.sizeDelta.y);
+
+        for (int i = 0; i < buildings.Count; i++)
+        {
+            BuildingButton button = Instantiate(buttonPrefab, slotRow);
+            button.Initialize(buildings[i], i > 0);
+            _buttons.Add(button);
+        }
+    }
 
     private void OnEnable()
     {
@@ -43,7 +95,7 @@ public sealed class BuildHud : MonoBehaviour
         raidSystem.OnChanged += Refresh;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
 
-        foreach (BuildingButton button in buttons)
+        foreach (BuildingButton button in _buttons)
             button.OnClicked += controller.Select;
     }
 
@@ -57,7 +109,7 @@ public sealed class BuildHud : MonoBehaviour
         raidSystem.OnChanged -= Refresh;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
 
-        foreach (BuildingButton button in buttons)
+        foreach (BuildingButton button in _buttons)
             button.OnClicked -= controller.Select;
     }
 
@@ -77,9 +129,10 @@ public sealed class BuildHud : MonoBehaviour
 
     private void Refresh()
     {
-        foreach (BuildingButton button in buttons)
+        foreach (BuildingButton button in _buttons)
             button.Refresh(button.Source == _selected);
 
+        RefreshEconomy();
         RefreshRaid();
         RefreshLighthouse();
         RefreshNetwork();
@@ -88,20 +141,32 @@ public sealed class BuildHud : MonoBehaviour
 
     private void HandleHealthChanged(float before, float current, float max) => RefreshLighthouse();
 
+    private void RefreshEconomy()
+    {
+        coinLabel.text = economy.Coins.ToString();
+        incomeLabel.text = $"+{economy.NextIncome}";
+        waveLabel.text = $"WAVE  {economy.Day} / {raidSystem.WaveCount}";
+
+        for (int i = 0; i < _waveMarks.Count; i++)
+            _waveMarks[i].SetActive(i < economy.Day);
+    }
+
     private void RefreshRaid()
     {
-        dayButton.interactable = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
+        bool isReady = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
+        dayButton.interactable = isReady;
         dayLabel.text = GetRaidText();
+
+        RaidSO raid = raidSystem.NextRaid;
+        raidLabel.text = isReady ? $"{GetDirectionName(raid.Direction)}쪽 {raid.ShipCount}척" : "";
     }
 
     private string GetRaidText()
     {
-        if (raidSystem.IsWon) return "승리";
-        if (raidSystem.IsLost) return "패배";
-        if (raidSystem.IsBattle) return "전투 중";
+        if (raidSystem.IsWon) return "VICTORY";
+        if (raidSystem.IsLost) return "DEFEAT";
 
-        RaidSO raid = raidSystem.NextRaid;
-        return $"습격 시작\n{GetDirectionName(raid.Direction)}쪽 {raid.ShipCount}척 · +{economy.NextIncome} 코인";
+        return raidSystem.IsBattle ? "IN BATTLE" : "START WAVE";
     }
 
     private static string GetDirectionName(RaidDirection direction) => direction switch
@@ -115,7 +180,10 @@ public sealed class BuildHud : MonoBehaviour
     private void RefreshLighthouse()
     {
         repairButton.interactable = !raidSystem.IsBattle && !raidSystem.IsLost && lighthouse.CanRepair;
-        repairLabel.text = $"등대 {lighthouse.Health.CurrentHealth:0}/{lighthouse.Health.MaxHealth:0}\n수리 {lighthouse.RepairCost} 코인 (+{lighthouse.RepairAmount:0})";
+        healthLabel.text = $"{lighthouse.Health.CurrentHealth:0}/{lighthouse.Health.MaxHealth:0}";
+
+        bool isDamaged = lighthouse.Health.CurrentHealth < lighthouse.Health.MaxHealth;
+        repairLabel.text = isDamaged ? $"수리 {lighthouse.RepairCost} 코인 (+{lighthouse.RepairAmount:0})" : "";
     }
 
     private void RefreshNetwork()

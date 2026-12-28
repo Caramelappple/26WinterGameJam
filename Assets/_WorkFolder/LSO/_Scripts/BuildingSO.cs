@@ -13,6 +13,7 @@ public sealed class BuildingSO : ScriptableObject
 {
     [field: SerializeField] public string BuildingName { get; private set; }
     [field: SerializeField] public Building Prefab { get; private set; }
+    [field: SerializeField] public Sprite Icon { get; private set; }
     [field: SerializeField, TextArea] public string Description { get; private set; }
 
     [field: Header("경제")]

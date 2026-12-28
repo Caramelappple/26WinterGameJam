@@ -40,6 +40,7 @@ public sealed class RaidSystem : MonoBehaviour
     public bool IsWon { get; private set; }
     public bool IsLost { get; private set; }
     public RaidSO NextRaid => raids[_index];
+    public int WaveCount => raids.Length;
 
     private void OnEnable() => lighthouse.Health.OnDead += HandleLost;
 

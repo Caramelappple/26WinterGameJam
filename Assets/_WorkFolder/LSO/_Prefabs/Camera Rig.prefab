@@ -228,7 +228,7 @@ MonoBehaviour:
   minPitch: 20
   distance: 30
   minZoom: 2.5
-  maxZoom: 9
+  maxZoom: 20
 --- !u!1 &3603707900578124870
 GameObject:
   m_ObjectHideFlags: 0

@@ -136,3 +136,13 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Markdown
+*.md
+*.md.meta
+
+# 외부 에셋의 md는 공유, _로 시작하는 팀 폴더는 제외
+!/[Aa]ssets/**/*.md
+!/[Aa]ssets/**/*.md.meta
+/[Aa]ssets/_*/**/*.md
+/[Aa]ssets/_*/**/*.md.meta

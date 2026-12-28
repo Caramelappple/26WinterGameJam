@@ -4,12 +4,15 @@ Shader "LSO/Water"
     {
         _DeepColor("Deep Color", Color) = (0.24, 0.55, 0.62, 1)
         _ShallowColor("Shallow Color", Color) = (0.40, 0.75, 0.74, 1)
+        _AbyssColor("Abyss Color", Color) = (0.17, 0.42, 0.55, 1)
         _LineColor("Line Color", Color) = (0.80, 0.95, 0.90, 1)
         _ShallowDepth("Shallow Depth", Range(0.05, 2)) = 0.45
         _LineDepth("Line Depth", Range(0, 0.3)) = 0.06
         _LineGlow("Line Glow", Range(0, 4)) = 1.4
         _LineWave("Line Wave", Range(0, 1)) = 0.7
         _PaintStrength("Paint Strength", Range(0, 1)) = 0.2
+        _PatchStrength("Patch Strength", Range(0, 1)) = 0.55
+        _StreakStrength("Streak Strength", Range(0, 1)) = 0.3
         _FogExponent("Fog Exponent", Range(0.1, 5)) = 2.22
         _FogMaxStrength("Fog Max Strength", Range(0, 1)) = 0.978
     }
@@ -38,12 +41,15 @@ Shader "LSO/Water"
             CBUFFER_START(UnityPerMaterial)
                 half4 _DeepColor;
                 half4 _ShallowColor;
+                half4 _AbyssColor;
                 half4 _LineColor;
                 float _ShallowDepth;
                 float _LineDepth;
                 float _LineGlow;
                 float _LineWave;
                 float _PaintStrength;
+                float _PatchStrength;
+                float _StreakStrength;
                 float _FogExponent;
                 float _FogMaxStrength;
             CBUFFER_END
@@ -67,6 +73,25 @@ Shader "LSO/Water"
                 return output;
             }
 
+            //같은 모양의 물결을 엇갈린 격자로 배치
+            float Streak(float2 position, float time)
+            {
+                float2 size = float2(3.2, 1.8);
+                float row = floor(position.y / size.y);
+                float2 p = position + float2(row * size.x * 0.5 + time * 0.12, 0);
+                float2 cell = floor(p / size);
+                float2 local = p - (cell + 0.5) * size;
+
+                float along = local.x / 0.55;
+                float taper = saturate(1 - along * along);
+                float height = local.y - taper * 0.08;
+                float width = fwidth(position.y);
+                float crest = saturate((0.055 * taper - abs(height)) / width + 0.5) * step(0.001, taper);
+
+                float blink = smoothstep(-0.3, 0.7, sin(time * 0.6 + Hash(cell) * 6.283));
+                return crest * blink * saturate((0.16 - width) * 12);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 uv = GetNormalizedScreenSpaceUV(input.positionCS);
@@ -82,8 +107,11 @@ Shader "LSO/Water"
                 half3 color = lerp(_ShallowColor.rgb, _DeepColor.rgb, smoothstep(0, _ShallowDepth, depth));
 
                 float2 position = input.positionWS.xz;
-                float paint = Noise(position * 0.35) * 0.6 + Noise(position * 1.1 + 40) * 0.4;
-                color *= 1 + (paint - 0.5) * _PaintStrength;
+
+                //넓은 색 얼룩
+                float patch = Noise(position * 0.09 + _Time.y * 0.02) * 0.65 + Noise(position * 0.23 - _Time.y * 0.03 + 61) * 0.35;
+                float offshore = smoothstep(_ShallowDepth, _ShallowDepth * 3, depth);
+                color = lerp(color, _AbyssColor.rgb, smoothstep(0.42, 0.68, patch) * offshore * _PatchStrength);
 
                 float wave = Noise(position * 2.2 + _Time.y * 0.25) * 0.7 + Noise(position * 6 - _Time.y * 0.2) * 0.3;
                 float lineDepth = _LineDepth * lerp(1, wave * 2, _LineWave);
@@ -94,6 +122,7 @@ Shader "LSO/Water"
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 lighting = light.color * (saturate(light.direction.y) * light.shadowAttenuation) + SampleSH(half3(0, 1, 0));
                 color *= lighting;
+                color = lerp(color, _LineColor.rgb, Streak(position, _Time.y) * offshore * _StreakStrength);
                 color = lerp(color, _LineColor.rgb * _LineGlow, foam);
 
                 #if defined(FOG_LINEAR_KEYWORD_DECLARED)

@@ -6,6 +6,7 @@ Shader "LSO/Toon Terrain"
         _LowBrightness("Low Brightness", Range(0.5, 1.5)) = 0.9
         _HighBrightness("High Brightness", Range(0.5, 1.5)) = 1.2
         _HighHeight("High Height", Range(0.1, 10)) = 2.5
+        _GroundSaturation("Ground Saturation", Range(0, 1)) = 0.72
         _SlopeColor("Slope Color", Color) = (0.42, 0.48, 0.66, 1)
         _SlopeShade("Slope Shade", Range(0, 1)) = 0.35
         _SideShade("Side Shade", Range(0, 1)) = 0.5
@@ -204,6 +205,7 @@ Shader "LSO/Toon Terrain"
                 float _LowBrightness;
                 float _HighBrightness;
                 float _HighHeight;
+                float _GroundSaturation;
                 half4 _SlopeColor;
                 float _SlopeShade;
                 float _SideShade;
@@ -236,6 +238,7 @@ Shader "LSO/Toon Terrain"
                 color += SAMPLE_TEXTURE2D(_Splat1, sampler_Splat0, TRANSFORM_TEX(uv, _Splat1)).rgb * weight.g;
                 color += SAMPLE_TEXTURE2D(_Splat2, sampler_Splat0, TRANSFORM_TEX(uv, _Splat2)).rgb * weight.b;
                 color += SAMPLE_TEXTURE2D(_Splat3, sampler_Splat0, TRANSFORM_TEX(uv, _Splat3)).rgb * weight.a;
+                color = lerp(dot(color, half3(0.2126, 0.7152, 0.0722)), color, _GroundSaturation);
                 color *= lerp(_LowBrightness, _HighBrightness, saturate(groundHeight / _HighHeight));
                 color *= lerp(1, _SlopeColor.rgb, GetSlopeShade() * (1 - weight.r));
                 return half4(color, 1);

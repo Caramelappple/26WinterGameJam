@@ -184,7 +184,8 @@ Material:
     - _GoochDarkRemapMin: 0
     - _GoochRampIntensity: 0.5
     - _HatchingMapScale: 1
-    - _HighBrightness: 1.2
+    - _GroundSaturation: 0.72
+    - _HighBrightness: 1.08
     - _HighHeight: 2.5
     - _Hue: 0
     - _IndirectFade: 1
@@ -199,7 +200,7 @@ Material:
     - _LightBands: 5
     - _LightBandsScale: 1
     - _LightThreshold: 0.22
-    - _LowBrightness: 0.9
+    - _LowBrightness: 0.86
     - _NormalMapIntensity: 1
     - _OptionsTab: 1
     - _Outline: 3

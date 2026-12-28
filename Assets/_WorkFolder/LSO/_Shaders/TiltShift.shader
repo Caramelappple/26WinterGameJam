@@ -7,63 +7,59 @@ Shader "LSO/Tilt Shift"
         ZWrite Off
         Cull Off
 
-        HLSLINCLUDE
-        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-        #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
-
-        #define SAMPLES 12
-
-        float _Radius;
-        float _Center;
-        float _Width;
-        float _Falloff;
-
-        half4 Blur(float2 uv, float2 direction)
-        {
-            float amount = smoothstep(_Width, _Width + _Falloff, abs(uv.y - _Center));
-            float2 stride = direction * (amount * _Radius * _ScreenParams.y / 1080 / SAMPLES) / _ScreenParams.xy;
-
-            half4 sum = 0;
-            float total = 0;
-
-            [unroll]
-            for (int i = -SAMPLES; i <= SAMPLES; i++)
-            {
-                float weight = exp(-3.0 * i * i / (SAMPLES * SAMPLES));
-                sum += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv + stride * i, 0) * weight;
-                total += weight;
-            }
-
-            return sum / total;
-        }
-        ENDHLSL
-
         Pass
         {
-            Name "Horizontal"
+            Name "Depth Blur"
 
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
 
-            half4 Frag(Varyings input) : SV_Target
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+
+            #define SAMPLES 48
+            #define GOLDEN_ANGLE 2.39996323
+
+            TEXTURE2D_X_FLOAT(_TiltShiftDepth);
+
+            float _Radius;
+            float _FocusDistance;
+            float _Width;
+            float _Falloff;
+
+            // 멀리 볼 땐 화면 높이 기준으로, 확대할 땐 선명한 범위가 좁아지지 않게
+            float BlurPixels(float2 uv)
             {
-                return Blur(input.texcoord, float2(1, 0));
+                float raw = SAMPLE_TEXTURE2D_X_LOD(_TiltShiftDepth, sampler_PointClamp, uv, 0).r;
+                float offset = abs(LinearDepthToEyeDepth(raw) - _FocusDistance) / (2 * max(unity_OrthoParams.y, 6));
+                return smoothstep(_Width, _Width + _Falloff, offset) * _Radius * _ScreenParams.y / 1080;
             }
-            ENDHLSL
-        }
-
-        Pass
-        {
-            Name "Vertical"
-
-            HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
 
             half4 Frag(Varyings input) : SV_Target
             {
-                return Blur(input.texcoord, float2(0, 1));
+                float2 uv = input.texcoord;
+                float radius = BlurPixels(uv);
+                half4 sum = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0);
+                if (radius < 0.5) return sum;
+
+                float total = 1;
+
+                [unroll]
+                for (int i = 1; i < SAMPLES; i++)
+                {
+                    float distance = sqrt((float)i / SAMPLES) * radius;
+                    float2 direction;
+                    sincos(i * GOLDEN_ANGLE, direction.y, direction.x);
+                    float2 tap = uv + direction * distance / _ScreenParams.xy;
+
+                    // 선명한 물체가 흐린 배경으로 번지지 않게
+                    float weight = saturate(BlurPixels(tap) - distance + 1);
+                    sum += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, tap, 0) * weight;
+                    total += weight;
+                }
+
+                return sum / total;
             }
             ENDHLSL
         }

@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
-using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
 
 public sealed class TiltShiftFeature : ScriptableRendererFeature
@@ -39,19 +38,27 @@ public sealed class TiltShiftFeature : ScriptableRendererFeature
     private sealed class TiltShiftPass : ScriptableRenderPass
     {
         private static readonly int RadiusId = Shader.PropertyToID("_Radius");
-        private static readonly int CenterId = Shader.PropertyToID("_Center");
+        private static readonly int FocusDistanceId = Shader.PropertyToID("_FocusDistance");
         private static readonly int WidthId = Shader.PropertyToID("_Width");
         private static readonly int FalloffId = Shader.PropertyToID("_Falloff");
+        private static readonly int DepthId = Shader.PropertyToID("_TiltShiftDepth");
 
         private readonly Material _material;
 
         public TiltShiftPass(Material material) => _material = material;
 
+        private sealed class PassData
+        {
+            public TextureHandle Color;
+            public TextureHandle Depth;
+            public Material Material;
+        }
+
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
             TiltShift settings = VolumeManager.instance.stack.GetComponent<TiltShift>();
             _material.SetFloat(RadiusId, settings.radius.value);
-            _material.SetFloat(CenterId, settings.center.value);
+            _material.SetFloat(FocusDistanceId, settings.focusDistance.value);
             _material.SetFloat(WidthId, settings.width.value);
             _material.SetFloat(FalloffId, settings.falloff.value);
 
@@ -61,12 +68,27 @@ public sealed class TiltShiftFeature : ScriptableRendererFeature
             TextureDesc desc = renderGraph.GetTextureDesc(source);
             desc.name = "TiltShift";
             desc.clearBuffer = false;
-            TextureHandle horizontal = renderGraph.CreateTexture(desc);
-            TextureHandle vertical = renderGraph.CreateTexture(desc);
+            TextureHandle destination = renderGraph.CreateTexture(desc);
 
-            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, horizontal, _material, 0), "TiltShift Horizontal");
-            renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(horizontal, vertical, _material, 1), "TiltShift Vertical");
-            resources.cameraColor = vertical;
+            using (var builder = renderGraph.AddRasterRenderPass("TiltShift", out PassData data))
+            {
+                // 뎁스 복사본에는 물이 없어서 뎁스 버퍼를 직접 읽는다
+                data.Color = source;
+                data.Depth = resources.activeDepthTexture;
+                data.Material = _material;
+
+                builder.UseTexture(data.Color);
+                builder.UseTexture(data.Depth);
+                builder.SetRenderAttachment(destination, 0);
+                builder.AllowGlobalStateModification(true);
+                builder.SetRenderFunc(static (PassData pass, RasterGraphContext context) =>
+                {
+                    context.cmd.SetGlobalTexture(DepthId, pass.Depth);
+                    Blitter.BlitTexture(context.cmd, pass.Color, new Vector4(1f, 1f, 0f, 0f), pass.Material, 0);
+                });
+            }
+
+            resources.cameraColor = destination;
         }
     }
 }

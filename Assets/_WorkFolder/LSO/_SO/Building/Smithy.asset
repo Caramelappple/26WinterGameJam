@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8461bee901a68040ad700e7254be3cc, type: 3}
+  m_Name: Smithy
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
+  <BuildingName>k__BackingField: Smithy
+  <Prefab>k__BackingField: {fileID: 2043718622894455522, guid: 777ab9ddb0a562c4e8c35dad79ce3537, type: 3}
+  <Description>k__BackingField: "\uD3C9\uC9C0\xB7\uAD6C\uB989\nMarket, Smithy, \uACF5\uACA9
+    \uC2DC\uC124\uC774 \uC77C\uC9C1\uC120\uC774\uBA74\n\uCCAB \uD0C0\uACA9 +8"
+  <Cost>k__BackingField: 22
+  <Income>k__BackingField: 0
+  <Range>k__BackingField: 0
+  <Damage>k__BackingField: 0
+  <Delay>k__BackingField: 0
+  <Priority>k__BackingField: 0
+  <SplashRadius>k__BackingField: 0
+  <SplashDamage>k__BackingField: 0
+  maxSlope: 0.4
+  terrains:
+  - {fileID: 11400000, guid: 5ffba56d811cb5c4dba37e4cd66a2055, type: 2}
+  - {fileID: 11400000, guid: 0cd1ed91d04049941970d0498c72a270, type: 2}

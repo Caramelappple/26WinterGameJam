@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8461bee901a68040ad700e7254be3cc, type: 3}
+  m_Name: Tower
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
+  <BuildingName>k__BackingField: Tower
+  <Prefab>k__BackingField: {fileID: 6814980389921543632, guid: dfb5f5d26fd59e8409a08f2a42b2b78f, type: 3}
+  <Description>k__BackingField: "\uB192\uC740 \uB545\uC5D0\uC11C \uC0AC\uAC70\uB9AC
+    \uC99D\uAC00"
+  <Cost>k__BackingField: 35
+  <Income>k__BackingField: 0
+  <Range>k__BackingField: 4.6
+  <Damage>k__BackingField: 12
+  <Delay>k__BackingField: 0.83
+  maxSlope: 0.4
+  terrains:
+  - {fileID: 11400000, guid: cc9587a60365d024e9a8d4b6034c9031, type: 2}
+  - {fileID: 11400000, guid: 5ffba56d811cb5c4dba37e4cd66a2055, type: 2}
+  - {fileID: 11400000, guid: 0cd1ed91d04049941970d0498c72a270, type: 2}
+  - {fileID: 11400000, guid: 68a8ea65b0df6ec42877107b797ab362, type: 2}

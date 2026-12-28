@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3b29ab4a8c99584fa7ad9200fb1e644, type: 3}
+  m_Name: Turret Shot
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.PoolItemSO
+  ItemName: Turret Shot
+  Prefab: {fileID: 3333477025896782050, guid: f7d8cc4e2f687d9468b777530768ec52, type: 3}
+  Count: 30

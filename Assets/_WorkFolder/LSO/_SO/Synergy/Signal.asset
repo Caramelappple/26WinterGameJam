@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d4f7018165e6264e9153b4489282f36, type: 3}
+  m_Name: Signal
+  m_EditorClassIdentifier: Assembly-CSharp::SynergySO
+  <Giver>k__BackingField: {fileID: 11400000, guid: 591da0d5c6cef2241a3579c449f498b5, type: 2}
+  <Receiver>k__BackingField: {fileID: 11400000, guid: 608f4d04b777ac44eaf4a6898d047b6a, type: 2}
+  <Radius>k__BackingField: 2.7
+  <Stat>k__BackingField: 1
+  <Amount>k__BackingField: 1.3
+  <Label>k__BackingField: "\uC0AC\uAC70\uB9AC +1.3"
+  <Color>k__BackingField: {r: 0.5019608, g: 0.8980392, b: 0.95686275, a: 1}

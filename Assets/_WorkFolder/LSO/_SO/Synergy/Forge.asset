@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d4f7018165e6264e9153b4489282f36, type: 3}
+  m_Name: Forge
+  m_EditorClassIdentifier: Assembly-CSharp::SynergySO
+  <Giver>k__BackingField: {fileID: 11400000, guid: f6a4fca915c7fa942b42be5cc037583f, type: 2}
+  <Receiver>k__BackingField: {fileID: 0}
+  <Radius>k__BackingField: 1
+  <AnyGiver>k__BackingField: 0
+  <AnyReceiver>k__BackingField: 1
+  <Limit>k__BackingField: 1
+  <NeedsPartner>k__BackingField: 1
+  <Partner>k__BackingField: {fileID: 11400000, guid: a4d54cbdf66bdbb45aa5fa162fb24c21, type: 2}
+  <Stat>k__BackingField: 4
+  <Amount>k__BackingField: 8
+  <Label>k__BackingField: "\uCCAB \uD0C0\uACA9 +8"
+  <Color>k__BackingField: {r: 0.95, g: 0.35, b: 0.3, a: 1}

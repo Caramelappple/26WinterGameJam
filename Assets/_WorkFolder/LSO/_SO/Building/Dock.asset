@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8461bee901a68040ad700e7254be3cc, type: 3}
+  m_Name: Dock
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingSO
+  <BuildingName>k__BackingField: Dock
+  <Prefab>k__BackingField: {fileID: 3662025347412384105, guid: 58caabf6ad1a78d48b193439b2a14eaf, type: 3}
+  <Description>k__BackingField: "\uD574\uC548 \uC804\uC6A9 \xB7 \uAE30\uBCF8 \uC218\uC785
+    +12\n\uC8FC\uBCC0 House \uC218\uC785 +6"
+  <Cost>k__BackingField: 22
+  <Income>k__BackingField: 12
+  <Range>k__BackingField: 0
+  <Damage>k__BackingField: 0
+  <Delay>k__BackingField: 0
+  maxSlope: 0.4
+  terrains:
+  - {fileID: 11400000, guid: cc9587a60365d024e9a8d4b6034c9031, type: 2}

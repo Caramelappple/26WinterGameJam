@@ -59,6 +59,13 @@ Shader "LSO/Ink Line"
                 return ComputeWorldSpacePosition(uv, rawDepth, UNITY_MATRIX_I_VP);
             }
 
+            float IsEdge(float3 position, float3 normal, float3 sidePosition, float3 sideNormal)
+            {
+                float drop = -dot(normal, sidePosition - position);
+                float bend = 1 - dot(normal, sideNormal);
+                return max(step(_DepthEdge, drop), step(_NormalEdge, bend) * step(-0.02, drop));
+            }
+
             float GetEdge(float2 uv, float2 texel)
             {
                 float3 position = GetWorldPosition(uv);
@@ -72,11 +79,15 @@ Shader "LSO/Ink Line"
                 for (int i = 0; i < 4; i++)
                 {
                     float2 sideUV = uv + offsets[i] * texel;
-                    // 앞에 있는 물체 쪽에만 그어야 선이 두 겹으로 굵어지지 않는다
-                    float drop = -dot(normal, GetWorldPosition(sideUV) - position);
-                    float bend = 1 - dot(normal, SampleSceneNormals(sideUV));
-                    edge = max(edge, step(_DepthEdge, drop));
-                    edge = max(edge, step(_NormalEdge, bend) * step(-0.02, drop));
+                    float3 sidePosition = GetWorldPosition(sideUV);
+                    float3 sideNormal = SampleSceneNormals(sideUV);
+                    float side = IsEdge(position, normal, sidePosition, sideNormal);
+
+                    // 꺾인 모서리는 양쪽 면에서 다 잡혀 두 배로 굵어지니 한쪽 면에만 긋는다
+                    if (dot(sideNormal, sideNormal) > 0.5 && IsEdge(sidePosition, sideNormal, position, normal) > 0)
+                        side *= step(0, dot(normal - sideNormal, float3(0.37, 0.83, 0.42)));
+
+                    edge = max(edge, side);
                 }
 
                 return edge * saturate(1 + position.y / _WaterFade);

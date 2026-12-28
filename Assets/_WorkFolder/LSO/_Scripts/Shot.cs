@@ -18,7 +18,8 @@ public sealed class Shot : MonoBehaviour, IPoolable
 
     private void Update()
     {
-        if (!_target.IsAlive)
+        // 씬을 다시 불러오면 풀에 남은 포탄의 목표가 사라진다
+        if (!_target || !_target.IsAlive)
         {
             PoolManager.Instance.Push(this);
             return;

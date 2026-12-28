@@ -1,6 +1,7 @@
 using System;
 using DevLib.EventChannel;
 using DevLib.InputSO;
+using UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -20,6 +21,7 @@ public sealed class BuildController : MonoBehaviour
     [Header("연결")]
     [SerializeField] private Island island;
     [SerializeField] private BuildGrid grid;
+    [SerializeField] private UIManager uiManager;
     [SerializeField] private BuildingSO[] buildings;
     [SerializeField] private StringEventChannelSO toastChannel;
 
@@ -46,7 +48,7 @@ public sealed class BuildController : MonoBehaviour
     {
         input.OnPointerMove += HandlePointerMove;
         input.OnPressClick += HandleClick;
-        input.OnKeyPressCancel += Deselect;
+        uiManager.CancelInterceptor = TryDeselect;
         _buildSystem.OnBuilt += HandleChanged;
         _buildSystem.OnRemoved += HandleChanged;
         selectAction.performed += HandleSelect;
@@ -60,7 +62,7 @@ public sealed class BuildController : MonoBehaviour
     {
         input.OnPointerMove -= HandlePointerMove;
         input.OnPressClick -= HandleClick;
-        input.OnKeyPressCancel -= Deselect;
+        uiManager.CancelInterceptor = null;
         _buildSystem.OnBuilt -= HandleChanged;
         _buildSystem.OnRemoved -= HandleChanged;
         selectAction.performed -= HandleSelect;
@@ -72,7 +74,9 @@ public sealed class BuildController : MonoBehaviour
 
     private void Update()
     {
-        _isHovering = TryFindTile(out _hovered);
+        // 일시정지나 결과창이 열려 있으면 땅을 누를 수 없다
+        _hovered = null;
+        _isHovering = !uiManager.IsOpen && TryFindTile(out _hovered);
 
         if (_isHovering)
             grid.SetHover(_hovered);
@@ -94,6 +98,14 @@ public sealed class BuildController : MonoBehaviour
         _selected = null;
         grid.Hide();
         OnSelected?.Invoke(null);
+    }
+
+    private bool TryDeselect()
+    {
+        if (!_selected) return false;
+
+        Deselect();
+        return true;
     }
 
     public static string GetMessage(BuildResult result) => result switch
@@ -136,6 +148,8 @@ public sealed class BuildController : MonoBehaviour
 
     private void HandleSelect(InputAction.CallbackContext context)
     {
+        if (uiManager.IsOpen) return;
+
         int index = selectAction.GetBindingIndexForControl(context.control);
         if (index < buildings.Length)
             Select(buildings[index]);

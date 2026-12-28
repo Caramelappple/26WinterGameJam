@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DevLib.InputSO;
 using UnityEngine;
@@ -16,6 +17,9 @@ namespace UI
         private readonly List<UIPanel> _panels = new();
 
         public bool IsOpen => _panels.Count > 0;
+
+        // 열린 패널이 없을 때 게임 쪽에서 취소 입력을 먼저 쓰면 true를 돌려준다
+        public Func<bool> CancelInterceptor { get; set; }
 
         private void OnEnable() => input.OnKeyPressCancel += HandleCancel;
 
@@ -59,6 +63,7 @@ namespace UI
                 return;
             }
 
+            if (_panels.Count == 0 && CancelInterceptor != null && CancelInterceptor()) return;
             if (!canPause) return;
             if (_panels.Count > 0 && !_panels[^1].CanPause) return;
 

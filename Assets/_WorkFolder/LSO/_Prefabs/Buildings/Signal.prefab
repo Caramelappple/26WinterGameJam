@@ -68,6 +68,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ea6c45513fa73343b9ede9938c469d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Building
+  movingParts: []
 --- !u!1 &6524718666300342086
 GameObject:
   m_ObjectHideFlags: 0
@@ -243,7 +244,17 @@ PrefabInstance:
       value: A10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: -4017083807247399483, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: -5377750991218974992, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: -3800191046587706597, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: 3075672165332994134, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: 4699897021037142837, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: -5306681826405493688, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: 5392613430177040526, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: -4033847600195282734, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: 2261101910500396041, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
+    - {fileID: -1921152544784852793, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 459937e43b894ff4293ff6cb2663ef31, type: 3}

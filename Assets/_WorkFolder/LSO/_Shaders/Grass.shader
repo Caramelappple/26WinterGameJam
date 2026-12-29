@@ -13,6 +13,15 @@ Shader "LSO/Grass"
         _SwayStrength("Sway Strength", Range(0, 0.15)) = 0.025
         _SwaySpeed("Sway Speed", Range(0, 5)) = 1.6
         _GustScale("Gust Scale", Range(0.05, 2)) = 0.45
+
+        // GrassField가 채우는 값. 여기 선언해야 머티리얼 에셋에 저장된다
+        [HideInInspector] _CellMap("Cell Map", 2D) = "white" {}
+        [HideInInspector] _Area("Area", Vector) = (0, 0, 1, 1)
+        [HideInInspector] _GroundTint("Ground Tint", Color) = (1, 1, 1, 1)
+        [HideInInspector] _GroundSaturation("Ground Saturation", Float) = 1
+        [HideInInspector] _LowBrightness("Low Brightness", Float) = 1
+        [HideInInspector] _HighBrightness("High Brightness", Float) = 1
+        [HideInInspector] _HighHeight("High Height", Float) = 1
     }
 
     SubShader

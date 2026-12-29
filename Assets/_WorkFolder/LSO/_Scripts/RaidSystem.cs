@@ -10,7 +10,9 @@ using Random = UnityEngine.Random;
 public sealed class RaidSystem : MonoBehaviour
 {
     private const float LaneWidth = 0.75f;
-    private const float CannonHeight = 0.4f;
+    private const float MinMissRadius = 1.2f;
+    private const float MaxMissRadius = 2.2f;
+    private const float SpreadJitter = 4f;
 
     [Header("연결")]
     [SerializeField] private Island island;
@@ -20,7 +22,6 @@ public sealed class RaidSystem : MonoBehaviour
 
     [Header("습격")]
     [SerializeField] private RaidSO[] raids;
-    [SerializeField] private ShipSO shipData;
     [SerializeField] private PoolItemSO cannonball;
 
     [Header("채널")]
@@ -30,6 +31,9 @@ public sealed class RaidSystem : MonoBehaviour
     private readonly List<Ship> _ships = new();
     private readonly List<Shot> _incoming = new();
     private readonly List<Turret> _turrets = new();
+    // 다음 습격에서 배가 나오는 순서대로의 방향
+    private readonly List<RaidDirection> _lineup = new();
+    private readonly List<RaidDirection> _directions = new();
 
     private CancellationTokenSource _cancel;
     private int _index;
@@ -41,6 +45,9 @@ public sealed class RaidSystem : MonoBehaviour
     public bool IsLost { get; private set; }
     public RaidSO NextRaid => raids[_index];
     public int WaveCount => raids.Length;
+    public IReadOnlyList<RaidDirection> NextDirections => _directions;
+
+    private void Awake() => Plan();
 
     private void OnEnable() => lighthouse.Health.OnDead += HandleLost;
 
@@ -65,9 +72,9 @@ public sealed class RaidSystem : MonoBehaviour
 
     private async UniTaskVoid RunRaid(RaidSO raid, CancellationToken token)
     {
-        for (int i = 0; i < raid.ShipCount; i++)
+        for (int i = 0; i < _lineup.Count; i++)
         {
-            Spawn(raid);
+            Spawn(raid.Ship, i);
             await UniTask.Delay(TimeSpan.FromSeconds(raid.SpawnInterval), cancellationToken: token);
         }
 
@@ -75,26 +82,81 @@ public sealed class RaidSystem : MonoBehaviour
         Complete();
     }
 
-    private void Spawn(RaidSO raid)
+    // 화살표와 안내가 실제 공격과 같도록 전투 전에 방향을 정해 둔다
+    private void Plan()
     {
-        float angle = (int)raid.Direction * 90f + Random.Range(-shipData.AngleSpread, shipData.AngleSpread);
+        RaidSO raid = NextRaid;
+        _lineup.Clear();
+        _directions.Clear();
+
+        switch (raid.Approach)
+        {
+            case RaidApproach.Split:
+                List<RaidDirection> pool = new() { RaidDirection.North, RaidDirection.East, RaidDirection.South, RaidDirection.West };
+                foreach (int group in raid.Groups)
+                {
+                    int pick = Random.Range(0, pool.Count);
+                    _directions.Add(pool[pick]);
+
+                    for (int i = 0; i < group; i++)
+                        _lineup.Add(pool[pick]);
+
+                    pool.RemoveAt(pick);
+                }
+
+                break;
+            case RaidApproach.Free:
+                for (int i = 0; i < raid.ShipCount; i++)
+                    _lineup.Add((RaidDirection)Random.Range(0, 4));
+
+                _directions.AddRange(new[] { RaidDirection.North, RaidDirection.East, RaidDirection.South, RaidDirection.West });
+                break;
+            default:
+                for (int i = 0; i < raid.ShipCount; i++)
+                    _lineup.Add(raid.Direction);
+
+                _directions.Add(raid.Direction);
+                break;
+        }
+    }
+
+    private void Spawn(ShipSO data, int index)
+    {
+        float angle = (int)_lineup[index] * 90f + GetSpread(data, index);
         Vector3 direction = GetHeading(angle);
-        Vector3 anchor = GetAnchor(direction);
-        Ship ship = Instantiate(shipData.Prefab, anchor + direction * shipData.SpawnDistance, Quaternion.identity, transform);
-        ship.Sail(shipData, raid, anchor);
+        Vector3 anchor = GetAnchor(direction, data.AnchorDistance);
+        Ship ship = Instantiate(data.Prefab, anchor + direction * data.SpawnDistance, Quaternion.identity, transform);
+        ship.Sail(data, anchor);
         ship.OnFired += HandleFired;
         ship.OnSunk += HandleSunk;
         _ships.Add(ship);
     }
 
+    // 같은 방향의 배들은 겹치지 않게 부채꼴로 고르게 벌린다
+    private float GetSpread(ShipSO data, int index)
+    {
+        int order = 0;
+        int total = 0;
+        for (int i = 0; i < _lineup.Count; i++)
+        {
+            if (_lineup[i] != _lineup[index]) continue;
+
+            if (i < index) order++;
+            total++;
+        }
+
+        float even = total > 1 ? Mathf.Lerp(-data.AngleSpread, data.AngleSpread, order / (total - 1f)) : 0f;
+        return even + Random.Range(-SpreadJitter, SpreadJitter);
+    }
+
     public static Vector3 GetHeading(float angle) => Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
 
-    public Vector3 GetAnchor(Vector3 direction)
+    public Vector3 GetAnchor(Vector3 direction, float distance)
     {
         Vector3 origin = lighthouse.transform.position;
         origin.y = island.WaterHeight;
 
-        return origin + direction * (GetCoastDistance(direction) + shipData.AnchorDistance);
+        return origin + direction * (GetCoastDistance(direction) + distance);
     }
 
     // 진입선 위에서 등대로부터 가장 먼 땅까지의 거리
@@ -149,6 +211,7 @@ public sealed class RaidSystem : MonoBehaviour
         if (_index < raids.Length - 1)
         {
             _index++;
+            Plan();
             buildSystem.IsLocked = false;
             economy.CompleteRaid();
         }
@@ -180,12 +243,30 @@ public sealed class RaidSystem : MonoBehaviour
 
     private void HandleFired(Ship ship)
     {
+        if (ship.TryGetComponent(out Tentacle tentacle))
+        {
+            tentacle.Strike(lighthouse.Health, ship.Source.Damage);
+            return;
+        }
+
         Shot shot = (Shot)PoolManager.Instance.Pop(cannonball.ItemName);
-        shot.Launch(ship.transform.position + Vector3.up * CannonHeight, lighthouse.Health, ship.ShotDamage);
+        if (Random.value < ship.Source.Accuracy)
+            shot.Launch(ship.NextMuzzle(), lighthouse.Health, ship.Source.Damage);
+        else
+            shot.LaunchMiss(ship.NextMuzzle(), GetMissPoint());
+
         _incoming.Add(shot);
     }
 
-    private void HandleSunk(Ship ship) => economy.Earn(shipData.Bounty);
+    private Vector3 GetMissPoint()
+    {
+        Vector3 point = lighthouse.transform.position
+            + GetHeading(Random.Range(0f, 360f)) * Random.Range(MinMissRadius, MaxMissRadius);
+        point.y = island.WaterHeight;
+        return point;
+    }
+
+    private void HandleSunk(Ship ship) => economy.Earn(ship.Source.Bounty);
 
     private void HandleLost()
     {
@@ -194,7 +275,11 @@ public sealed class RaidSystem : MonoBehaviour
         EndBattle();
 
         foreach (Ship ship in _ships)
+        {
             ship.enabled = false;
+            if (ship.TryGetComponent(out Tentacle tentacle))
+                tentacle.enabled = false;
+        }
 
         failChannel.Raise(0);
         OnChanged?.Invoke();

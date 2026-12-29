@@ -14,10 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipSO
   <Prefab>k__BackingField: {fileID: 4923964555133916246, guid: 5009e3e9e52aa1a428c3133ae78f19e6, type: 3}
   <Bounty>k__BackingField: 6
+  <Unit>k__BackingField: "\uCC99"
+  <Health>k__BackingField: 30
+  <Damage>k__BackingField: 1
+  <Accuracy>k__BackingField: 1
+  <DodgeChance>k__BackingField: 0
   <MoveSpeed>k__BackingField: 2
   <SpawnDistance>k__BackingField: 6
-  <AnchorDistance>k__BackingField: 1.2
+  <AnchorDistance>k__BackingField: 1
   <AngleSpread>k__BackingField: 25
+  <FireLead>k__BackingField: 0
   <MinFirstDelay>k__BackingField: 0.2
-  <MaxFirstDelay>k__BackingField: 1.8
-  <FireInterval>k__BackingField: 3.1
+  <MaxFirstDelay>k__BackingField: 1.5
+  <FireInterval>k__BackingField: 1.5

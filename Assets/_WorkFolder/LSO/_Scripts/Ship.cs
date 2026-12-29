@@ -6,18 +6,27 @@ using Random = UnityEngine.Random;
 [RequireComponent(typeof(HealthComponent))]
 public sealed class Ship : MonoBehaviour
 {
-    private ShipSO _source;
+    [Tooltip("번갈아 쏘는 포구. 비우면 배 위에서 쏜다")]
+    [SerializeField] private Transform[] muzzles;
+    [SerializeField] private float muzzleHeight = 0.4f;
+
     private Vector3 _anchor;
     private float _cooldown;
+    private int _muzzle;
     private bool _isForgeHit;
+    private GhostVeil _veil;
 
     public event Action<Ship> OnFired;
     public event Action<Ship> OnSunk;
 
+    public ShipSO Source { get; private set; }
     public HealthComponent Health { get; private set; }
-    public float ShotDamage { get; private set; }
 
-    private void Awake() => Health = GetComponent<HealthComponent>();
+    private void Awake()
+    {
+        Health = GetComponent<HealthComponent>();
+        TryGetComponent(out _veil);
+    }
 
     private void OnEnable() => Health.OnDead += HandleDead;
 
@@ -27,27 +36,43 @@ public sealed class Ship : MonoBehaviour
     {
         if (transform.position != _anchor)
         {
-            transform.position = Vector3.MoveTowards(transform.position, _anchor, _source.MoveSpeed * Time.deltaTime);
-            return;
+            transform.position = Vector3.MoveTowards(transform.position, _anchor, Source.MoveSpeed * Time.deltaTime);
+            if (Vector3.Distance(transform.position, _anchor) > Source.FireLead) return;
         }
 
         _cooldown -= Time.deltaTime;
         if (_cooldown > 0f) return;
 
-        _cooldown = _source.FireInterval;
+        _cooldown = Source.FireInterval;
         OnFired?.Invoke(this);
     }
 
-    public void Sail(ShipSO source, RaidSO raid, Vector3 anchor)
+    public void Sail(ShipSO source, Vector3 anchor)
     {
-        _source = source;
+        Source = source;
         _anchor = anchor;
         _cooldown = Random.Range(source.MinFirstDelay, source.MaxFirstDelay);
-        ShotDamage = raid.ShotDamage;
 
-        Health.SetMaxHealth(raid.ShipHealth);
+        Health.SetMaxHealth(source.Health);
         Health.Revive();
         transform.rotation = Quaternion.LookRotation(anchor - transform.position);
+    }
+
+    public Vector3 NextMuzzle()
+    {
+        if (muzzles == null || muzzles.Length == 0) return transform.position + Vector3.up * muzzleHeight;
+
+        _muzzle = (_muzzle + 1) % muzzles.Length;
+        return muzzles[_muzzle].position;
+    }
+
+    // 피하면 투명해지고 그 포탄은 그대로 지나간다
+    public bool TryDodge()
+    {
+        if (Random.value >= Source.DodgeChance) return false;
+
+        if (_veil) _veil.Flicker();
+        return true;
     }
 
     // 대장간의 추가 피해는 배 한 척에 한 번만 들어간다

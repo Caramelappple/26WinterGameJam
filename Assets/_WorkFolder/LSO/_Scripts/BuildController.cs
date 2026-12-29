@@ -158,8 +158,13 @@ public sealed class BuildController : MonoBehaviour
         if (TryFindTile(out IslandTile tile))
         {
             BuildResult result = _buildSystem.TryBuild(tile, _selected, GetRotation());
-            if (result != BuildResult.Success)
-                toastChannel.Raise(GetMessage(result));
+            if (result == BuildResult.Success)
+            {
+                grid.Show(_selected);
+                return;
+            }
+
+            toastChannel.Raise(GetMessage(result));
         }
 
         Deselect();

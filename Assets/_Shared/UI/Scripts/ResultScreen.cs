@@ -8,7 +8,7 @@ namespace UI
 {
     public sealed class ResultScreen : MonoBehaviour
     {
-        private const string BestKey = "BestScore";
+        private const string BestKey = SaveStorage.BestScoreKey;
 
         [Header("채널")]
         [SerializeField] private IntEventChannelSO clearChannel;

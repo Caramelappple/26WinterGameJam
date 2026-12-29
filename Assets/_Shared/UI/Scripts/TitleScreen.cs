@@ -29,6 +29,7 @@ namespace UI
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button creditsButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private Button resetButton;
 
         private void OnEnable()
         {
@@ -37,6 +38,7 @@ namespace UI
             settingsButton.onClick.AddListener(HandleSettings);
             creditsButton.onClick.AddListener(HandleCredits);
             quitButton.onClick.AddListener(HandleQuit);
+            resetButton.onClick.AddListener(HandleReset);
             settingsPanel.OnClosed += HandlePanelClosed;
             creditsPanel.OnClosed += HandlePanelClosed;
         }
@@ -48,6 +50,7 @@ namespace UI
             settingsButton.onClick.RemoveListener(HandleSettings);
             creditsButton.onClick.RemoveListener(HandleCredits);
             quitButton.onClick.RemoveListener(HandleQuit);
+            resetButton.onClick.RemoveListener(HandleReset);
             settingsPanel.OnClosed -= HandlePanelClosed;
             creditsPanel.OnClosed -= HandlePanelClosed;
         }
@@ -57,12 +60,30 @@ namespace UI
             if (Application.platform == RuntimePlatform.WebGLPlayer)
                 quitButton.gameObject.SetActive(false);
 
+            RefreshContinue();
+        }
+
+        private void RefreshContinue()
+        {
             bool hasSave = SaveStorage.Exists;
             continueButton.interactable = hasSave;
             //버튼 색 전환은 글자와 아이콘을 못 바꿔서 통째로 흐리게 한다
             continueGroup.alpha = hasSave ? 1f : EmptySaveAlpha;
             Button first = hasSave ? continueButton : startButton;
             EventSystem.current.SetSelectedGameObject(first.gameObject);
+        }
+
+        private void HandleReset()
+        {
+            SetButtons(false);
+            confirmPopup.Show("모든 데이터를 지울까요?", ResetData, HandlePanelClosed);
+        }
+
+        private void ResetData()
+        {
+            SaveStorage.ResetAll();
+            SetButtons(true);
+            RefreshContinue();
         }
 
         private void HandleContinue() => loadChannel.Raise(gameScene);
@@ -113,6 +134,7 @@ namespace UI
             settingsButton.interactable = interactable;
             creditsButton.interactable = interactable;
             quitButton.interactable = interactable;
+            resetButton.interactable = interactable;
         }
     }
 }

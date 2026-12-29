@@ -4,7 +4,7 @@ using UnityEngine;
 //처음 플레이할 때만 튜토리얼 창을 띄운다
 public sealed class TutorialPopup : MonoBehaviour
 {
-    private const string SeenKey = "TutorialSeen";
+    private const string SeenKey = SaveStorage.TutorialSeenKey;
 
     [Header("연결")]
     [SerializeField] private UIManager manager;

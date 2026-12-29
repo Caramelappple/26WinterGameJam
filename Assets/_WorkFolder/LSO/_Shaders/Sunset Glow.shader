@@ -132,8 +132,8 @@ Shader "LSO/Sunset Glow"
                 float streak = smoothstep(0.22, 0.55, ripple);
                 color += _NearColor.rgb * (road * (0.18 + streak * 1.6) * _RoadStrength);
 
-                float sparkle = Sparkle(position * _SparkleScale, 0.3 + road * 0.6)
-                              + Sparkle(position * _SparkleScale * 1.9 + 17.3, road * 0.8) * 0.7;
+                float sparkle = Sparkle(position * _SparkleScale, 0.15 + road * 0.3)
+                              + Sparkle(position * _SparkleScale * 1.9 + 17.3, road * 0.4) * 0.7;
                 color += _SparkleColor.rgb * (sparkle * _SparkleStrength);
 
                 color *= dusk * shore;

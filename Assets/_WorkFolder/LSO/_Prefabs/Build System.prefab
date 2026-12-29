@@ -506,6 +506,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 6195626318916523195}
     m_Modifications:
     - target: {fileID: 1041802722375521859, guid: 386da98199670d84087431763a70656a, type: 3}
+      propertyPath: synergyView
+      value: 
+      objectReference: {fileID: 3886847018414987812}
+    - target: {fileID: 1041802722375521859, guid: 386da98199670d84087431763a70656a, type: 3}
       propertyPath: economy
       value: 
       objectReference: {fileID: 3511589889701219756}

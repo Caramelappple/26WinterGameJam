@@ -22,6 +22,9 @@ public sealed class Lighthouse : MonoBehaviour
     private float _readyTime;
 
     [field: SerializeField] public HealthComponent Health { get; private set; }
+    public BuildingSO Source => source;
+    public IslandTile Tile { get; private set; }
+    public BuildingStats Stats => new(0, source.Range, source.Damage, source.Delay, 0f);
     public int RepairCost => repairCost;
     public float RepairAmount => repairAmount;
     // 0에서 시작해 1이 되면 다시 수리할 수 있다
@@ -41,15 +44,15 @@ public sealed class Lighthouse : MonoBehaviour
     private void Start()
     {
         island.TryGetTile(transform.position, out IslandTile tile);
-        tile.Reserve();
+        tile.SetLighthouse(this);
+        Tile = tile;
         //타일 높이는 옆 산비탈의 가장 높은 지점이라 그대로 쓰면 받침이 뜬다
         transform.position = new Vector3(tile.Position.x, transform.position.y, tile.Position.z);
     }
 
     public Turret Arm(IReadOnlyList<Enemy> enemies)
     {
-        BuildingStats stats = new(0, source.Range, source.Damage, source.Delay, 0f);
-        turret.Arm(source, stats, enemies, transform.position);
+        turret.Arm(source, Stats, enemies, transform.position);
         return turret;
     }
 

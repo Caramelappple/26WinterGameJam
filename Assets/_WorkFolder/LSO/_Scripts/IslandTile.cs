@@ -8,6 +8,7 @@ public sealed class IslandTile
     public float Slope { get; }
     public Building Building { get; private set; }
     public bool IsReserved { get; private set; }
+    public Lighthouse Lighthouse { get; private set; }
 
     public bool IsOccupied => Building;
 
@@ -24,6 +25,12 @@ public sealed class IslandTile
     public void ClearBuilding() => Building = null;
 
     public void Reserve() => IsReserved = true;
+
+    public void SetLighthouse(Lighthouse lighthouse)
+    {
+        Lighthouse = lighthouse;
+        Reserve();
+    }
 
     public void Release() => IsReserved = false;
 }

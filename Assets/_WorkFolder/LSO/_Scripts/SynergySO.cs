@@ -43,5 +43,7 @@ public sealed class SynergySO : ScriptableObject
 
     public bool Receives(BuildingSO source) => AnyReceiver ? source.IsAttacker : source == Receiver;
 
+    public bool HasRange(BuildingSO source) => Gives(source) || source == Receiver;
+
     private static string GetName(bool isAny, BuildingSO source) => isAny ? "공격 시설" : source.BuildingName;
 }

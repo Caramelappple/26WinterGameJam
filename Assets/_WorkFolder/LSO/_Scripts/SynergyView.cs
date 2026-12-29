@@ -22,10 +22,14 @@ public sealed class SynergyView : MonoBehaviour
     private readonly List<LineRenderer> _linkLines = new();
     private readonly List<LineRenderer> _previewLines = new();
     private readonly List<SynergyLink> _added = new();
+    private readonly List<LineRenderer> _rangeRings = new();
 
     private LineRenderer _ring;
+    private Building _picked;
+    private Lighthouse _pickedLighthouse;
     private BuildingSO _selected;
     private IslandTile _hovered;
+    private bool _isLineHidden;
 
     private void Awake()
     {
@@ -38,6 +42,8 @@ public sealed class SynergyView : MonoBehaviour
         economy.OnChanged += Redraw;
         controller.OnSelected += HandleSelected;
         controller.OnHovered += HandleHovered;
+        controller.OnPicked += HandlePicked;
+        controller.OnLighthousePicked += HandleLighthousePicked;
     }
 
     private void OnDisable()
@@ -45,6 +51,15 @@ public sealed class SynergyView : MonoBehaviour
         economy.OnChanged -= Redraw;
         controller.OnSelected -= HandleSelected;
         controller.OnHovered -= HandleHovered;
+        controller.OnPicked -= HandlePicked;
+        controller.OnLighthousePicked -= HandleLighthousePicked;
+    }
+
+    public bool ToggleLines()
+    {
+        _isLineHidden = !_isLineHidden;
+        Redraw();
+        return _isLineHidden;
     }
 
     private void HandleSelected(BuildingSO source)
@@ -59,6 +74,18 @@ public sealed class SynergyView : MonoBehaviour
         Redraw();
     }
 
+    private void HandlePicked(Building building)
+    {
+        _picked = building;
+        Redraw();
+    }
+
+    private void HandleLighthousePicked(Lighthouse lighthouse)
+    {
+        _pickedLighthouse = lighthouse;
+        Redraw();
+    }
+
     private void Redraw()
     {
         bool canPreview = _selected && _hovered is not null && buildSystem.Evaluate(_hovered, _selected) == BuildResult.Success;
@@ -70,6 +97,7 @@ public sealed class SynergyView : MonoBehaviour
         Draw(economy.Links, _linkLines, linkPrefab);
         Draw(_added, _previewLines, previewPrefab);
         DrawRing();
+        DrawRanges();
     }
 
     private void Draw(IReadOnlyList<SynergyLink> links, List<LineRenderer> lines, LineRenderer prefab)
@@ -79,8 +107,9 @@ public sealed class SynergyView : MonoBehaviour
 
         for (int i = 0; i < lines.Count; i++)
         {
-            lines[i].gameObject.SetActive(i < links.Count);
-            if (i < links.Count)
+            bool isShown = !_isLineHidden && i < links.Count;
+            lines[i].gameObject.SetActive(isShown);
+            if (isShown)
                 DrawArc(lines[i], links[i]);
         }
     }
@@ -112,13 +141,53 @@ public sealed class SynergyView : MonoBehaviour
         if (_selected.Range > 0f && !_hovered.IsOccupied)
             reach = economy.Preview(_selected, _hovered, _added, out _).Range;
 
-        Vector3 center = _hovered.Position + Vector3.up * RingHeight;
-        _ring.positionCount = RingSegments;
+        DrawCircle(_ring, _hovered.Position, reach);
+    }
+
+    private void DrawRanges()
+    {
+        int count = 0;
+        if (_pickedLighthouse)
+            DrawRange(count++, _pickedLighthouse.Tile, _pickedLighthouse.Stats.Range, ringPrefab.startColor);
+
+        if (_picked)
+        {
+            float range = economy.GetStats(_picked).Range;
+            if (range > 0f)
+                DrawRange(count++, _picked.Tile, range, ringPrefab.startColor);
+
+            foreach (SynergySO synergy in economy.Synergies)
+            {
+                if (synergy.HasRange(_picked.Source))
+                    DrawRange(count++, _picked.Tile, synergy.Radius, synergy.Color);
+            }
+        }
+
+        for (int i = count; i < _rangeRings.Count; i++)
+            _rangeRings[i].gameObject.SetActive(false);
+    }
+
+    private void DrawRange(int index, IslandTile tile, float radius, Color color)
+    {
+        if (index == _rangeRings.Count)
+            _rangeRings.Add(Instantiate(ringPrefab, transform));
+
+        LineRenderer line = _rangeRings[index];
+        line.gameObject.SetActive(true);
+        line.startColor = color;
+        line.endColor = color;
+        DrawCircle(line, tile.Position, radius);
+    }
+
+    private static void DrawCircle(LineRenderer line, Vector3 position, float radius)
+    {
+        Vector3 center = position + Vector3.up * RingHeight;
+        line.positionCount = RingSegments;
 
         for (int i = 0; i < RingSegments; i++)
         {
             float angle = i * Mathf.PI * 2f / RingSegments;
-            _ring.SetPosition(i, center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * reach);
+            line.SetPosition(i, center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius);
         }
     }
 }

@@ -20,7 +20,9 @@ public sealed class IslandGenerator
     private const float BlendWidth = 0.62f;
     private const float EdgeWobble = 0.16f;
     private const float RockSlope = 0.75f;
-    private const float CliffSlope = 1.8f;
+    //옆 칸과 이만큼 벌어지면 발치까지 바위로 칠한다. 풀밭 해안(0.85)보다 크게
+    private const float CliffDrop = 0.9f;
+    private const float MinCellWeight = 0.02f;
     private const float RockHeight = 0.65f;
     private const float FootRadius = 0.35f;
     private const float FlatStep = 0.4f;
@@ -41,6 +43,8 @@ public sealed class IslandGenerator
     private readonly float _step;
     private readonly float[,] _old;
     private readonly float[,] _heights;
+    private readonly float[,] _changes;
+    private readonly float[,] _drops;
 
     private readonly int _cellCount;
     private readonly bool[,] _isOld;
@@ -68,6 +72,8 @@ public sealed class IslandGenerator
         _step = current.size.x / (_size - 1);
         _old = current.GetHeights(0, 0, _size, _size);
         _heights = new float[_size, _size];
+        _changes = new float[_size, _size];
+        _drops = new float[_size, _size];
 
         _cellCount = Mathf.RoundToInt(current.size.x);
         _isOld = new bool[_cellCount, _cellCount];
@@ -317,11 +323,13 @@ public sealed class IslandGenerator
         foreach (Vector2Int point in Grid(_size))
         {
             Vector2 position = GetPosition(point);
-            float height = Blend(position, out float change);
+            float height = Blend(position, out float change, out float drop);
             float old = _old[point.y, point.x];
             //바뀐 칸에서 멀어지면 원래 땅 그대로
             height = Mathf.Lerp(old, Mathf.Max(old, height), change * 4f);
             _heights[point.y, point.x] = height;
+            _changes[point.y, point.x] = change;
+            _drops[point.y, point.x] = drop;
 
             if (height > 0f && old <= 0f)
                 _newLand.Add(new Vector3(position.x, height, position.y));
@@ -329,9 +337,9 @@ public sealed class IslandGenerator
     }
 
     //칸 안은 평평하고 경계에서만 옆 칸과 섞인다
-    private float Blend(Vector2 position, out float change)
+    private float Blend(Vector2 position, out float change, out float drop)
     {
-        Vector2 wobble = new(Noise(position, 1.1f, 11) - 0.5f, Noise(position, 1.1f, 12) - 0.5f);
+        Vector2 wobble = new(GetWobble(position, 11) - 0.5f, GetWobble(position, 12) - 0.5f);
         Vector2 local = position + wobble * EdgeWobble - new Vector2(_origin.x + 0.5f, _origin.z + 0.5f);
         Vector2Int corner = Vector2Int.FloorToInt(local);
         float right = Ease(local.x - corner.x);
@@ -339,6 +347,7 @@ public sealed class IslandGenerator
 
         float height = 0f;
         change = 0f;
+        drop = 0f;
         for (int z = 0; z <= 1; z++)
         {
             for (int x = 0; x <= 1; x++)
@@ -349,10 +358,28 @@ public sealed class IslandGenerator
                 height += _cells[cellZ, cellX] * weight;
                 if (_cells[cellZ, cellX] > _oldCells[cellZ, cellX])
                     change += weight;
+
+                //대각선 칸은 빼고 맞닿은 칸끼리만 잰다
+                if (weight < MinCellWeight) continue;
+                if (x == 0 && right * (z == 0 ? 1f - top : top) >= MinCellWeight)
+                    drop = Mathf.Max(drop, GetDrop(cellX, cellZ, cellX + 1, cellZ));
+                if (z == 0 && top * (x == 0 ? 1f - right : right) >= MinCellWeight)
+                    drop = Mathf.Max(drop, GetDrop(cellX, cellZ, cellX, cellZ + 1));
             }
         }
 
         return height;
+    }
+
+    //시드와 상관없이 같아야 단계를 넘겨도 앞서 만든 경계와 어긋나지 않는다
+    private static float GetWobble(Vector2 position, int channel)
+        => Mathf.PerlinNoise(position.x * 1.1f + channel * 131f, position.y * 1.1f + channel * 57f);
+
+    private float GetDrop(int x, int z, int nextX, int nextZ)
+    {
+        nextX = Mathf.Min(nextX, _cellCount - 1);
+        nextZ = Mathf.Min(nextZ, _cellCount - 1);
+        return Mathf.Abs(_cells[z, x] - _cells[nextZ, nextX]);
     }
 
     private static float Ease(float ratio) => Mathf.SmoothStep(0f, 1f, (ratio - 0.5f) / BlendWidth + 0.5f);
@@ -417,23 +444,49 @@ public sealed class IslandGenerator
     private float[,,] Paint(int resolution, int layers)
     {
         float[,,] weights = _current.GetAlphamaps(0, 0, resolution, resolution);
+        float[,,] painted = (float[,,])weights.Clone();
+        float scale = (_size - 1f) / (resolution - 1f);
+
         foreach (Vector2Int pixel in Grid(resolution))
         {
-            Vector2Int point = Vector2Int.RoundToInt((Vector2)pixel * ((_size - 1f) / (resolution - 1f)));
-            float height = _heights[point.y, point.x];
-            //높이가 그대로인 곳은 원래 색을 남긴다
-            if (height <= _old[point.y, point.x] + 0.01f) continue;
+            Vector2Int point = Vector2Int.RoundToInt((Vector2)pixel * scale);
+            if (_changes[point.y, point.x] <= 0f) continue;
 
-            int layer = GetLayer(height);
-            float slope = GetSlope(point);
-            if (slope > CliffSlope || (height > RockHeight && slope > RockSlope))
-                layer = layers - 1;
+            int layer = IsRock(point) ? layers - 1 : GetLayer(_heights[point.y, point.x]);
+            for (int i = 0; i < layers; i++)
+                painted[pixel.y, pixel.x, i] = i == layer ? 1f : 0f;
+        }
+
+        //새로 칠한 곳만 옆과 섞어 경계의 계단을 없앤다
+        foreach (Vector2Int pixel in Grid(resolution))
+        {
+            Vector2Int point = Vector2Int.RoundToInt((Vector2)pixel * scale);
+            if (_changes[point.y, point.x] <= 0f) continue;
 
             for (int i = 0; i < layers; i++)
-                weights[pixel.y, pixel.x, i] = i == layer ? 1f : 0f;
+                weights[pixel.y, pixel.x, i] = GetAverage(painted, pixel, i, resolution);
         }
 
         return weights;
+    }
+
+    private bool IsRock(Vector2Int point)
+    {
+        if (GetSlope(point) <= RockSlope) return false;
+
+        return _heights[point.y, point.x] > RockHeight || _drops[point.y, point.x] > CliffDrop;
+    }
+
+    private static float GetAverage(float[,,] map, Vector2Int pixel, int layer, int resolution)
+    {
+        float total = 0f;
+        for (int z = -1; z <= 1; z++)
+        {
+            for (int x = -1; x <= 1; x++)
+                total += map[Mathf.Clamp(pixel.y + z, 0, resolution - 1), Mathf.Clamp(pixel.x + x, 0, resolution - 1), layer];
+        }
+
+        return total / 9f;
     }
 
     private int GetLayer(float height)

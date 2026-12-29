@@ -11,12 +11,14 @@ public static class HitStop
     private const float Rest = 0.08f;
 
     private static float _readyTime;
+    private static float _gameSpeed;
 
     public static void Play()
     {
-        if (Time.timeScale != 1f || Time.unscaledTime < _readyTime) return;
+        if (Time.timeScale < 1f || Time.unscaledTime < _readyTime) return;
 
         _readyTime = Time.unscaledTime + Duration + Rest;
+        _gameSpeed = Time.timeScale;
         Time.timeScale = Scale;
         DOVirtual.DelayedCall(Duration, Resume);
     }
@@ -25,6 +27,6 @@ public static class HitStop
     private static void Resume()
     {
         if (Time.timeScale == Scale)
-            Time.timeScale = 1f;
+            Time.timeScale = _gameSpeed;
     }
 }

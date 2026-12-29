@@ -16,6 +16,7 @@ namespace UI
         private readonly List<UIPanel> _panels = new();
         private Canvas _canvas;
         private UnityEngine.UI.GraphicRaycaster _raycaster;
+        private float _gameSpeed = 1f;
 
         public bool IsOpen => _panels.Count > 0;
         public bool IsHudHidden { get; private set; }
@@ -40,6 +41,12 @@ namespace UI
         {
             IsHudHidden = isHidden;
             RefreshHudVisibility();
+        }
+
+        public void SetGameSpeed(float speed)
+        {
+            _gameSpeed = speed;
+            RefreshTimeScale();
         }
 
         public void Open(UIPanel panel)
@@ -85,10 +92,12 @@ namespace UI
             for (int i = 0; i < _panels.Count; i++)
                 _panels[i].SetInteractable(i == _panels.Count - 1);
 
-            Time.timeScale = _panels.Exists(panel => panel.PausesGame) ? 0f : 1f;
+            RefreshTimeScale();
             if (IsHudHidden)
                 RefreshHudVisibility();
         }
+
+        private void RefreshTimeScale() => Time.timeScale = _panels.Exists(panel => panel.PausesGame) ? 0f : _gameSpeed;
 
         private void RefreshHudVisibility()
         {

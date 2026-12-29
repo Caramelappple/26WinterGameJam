@@ -16,6 +16,7 @@ public sealed class BuildHud : MonoBehaviour
     private const float ArrowTime = 0.5f;
     private const float HiddenIconAlpha = 0.35f;
     private const float IconFadeTime = 0.1f;
+    private const int MaxGameSpeed = 3;
 
     [Header("연결")]
     [SerializeField] private Economy economy;
@@ -29,6 +30,8 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private SynergyView synergyView;
     [SerializeField] private UnityEngine.UI.Button lineToggleButton;
     [SerializeField] private Graphic lineIcon;
+    [SerializeField] private Button speedButton;
+    [SerializeField] private TMP_Text speedLabel;
 
     [Header("건설 바")]
     [SerializeField] private BuildingButton buttonPrefab;
@@ -74,6 +77,7 @@ public sealed class BuildHud : MonoBehaviour
     private Tween _arrowTween;
     private Graphic _arrowGraphic;
     private int _page;
+    private int _gameSpeed = 1;
 
     private void Awake()
     {
@@ -123,6 +127,7 @@ public sealed class BuildHud : MonoBehaviour
         nextButton.onClick.AddListener(ShowNextPage);
         hudToggleButton.onClick.AddListener(ToggleHud);
         lineToggleButton.onClick.AddListener(ToggleLines);
+        speedButton.onClick.AddListener(ChangeSpeed);
         raidSystem.OnChanged += Refresh;
         raidSystem.OnStageCleared += clearBanner.Show;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
@@ -145,6 +150,7 @@ public sealed class BuildHud : MonoBehaviour
         nextButton.onClick.RemoveListener(ShowNextPage);
         hudToggleButton.onClick.RemoveListener(ToggleHud);
         lineToggleButton.onClick.RemoveListener(ToggleLines);
+        speedButton.onClick.RemoveListener(ChangeSpeed);
         raidSystem.OnChanged -= Refresh;
         raidSystem.OnStageCleared -= clearBanner.Show;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
@@ -174,6 +180,13 @@ public sealed class BuildHud : MonoBehaviour
 
     // 꺼진 상태는 아이콘을 흐리게 해서 알려준다
     private void ToggleLines() => lineIcon.CrossFadeAlpha(synergyView.ToggleLines() ? HiddenIconAlpha : 1f, IconFadeTime, true);
+
+    private void ChangeSpeed()
+    {
+        _gameSpeed = _gameSpeed % MaxGameSpeed + 1;
+        uiManager.SetGameSpeed(_gameSpeed);
+        speedLabel.text = $"x{_gameSpeed}";
+    }
 
     private void MoveArrows()
     {
@@ -372,6 +385,9 @@ public sealed class BuildHud : MonoBehaviour
 
     private void WriteDescription(BuildingSO source)
     {
+        if (source.CostGrowth > 0f)
+            _text.Append($"\n지을 때마다 가격 +{source.CostGrowth * 100f:0}%");
+
         if (!string.IsNullOrEmpty(source.Description))
             _text.Append($"\n{source.Description}");
     }
@@ -385,9 +401,6 @@ public sealed class BuildHud : MonoBehaviour
         {
             _text.Append($"<color=#FFB29E>{BuildController.GetMessage(result)}</color>");
             return;
-        if (source.CostGrowth > 0f)
-            _text.Append($"\n지을 때마다 가격 +{source.CostGrowth * 100f:0}%");
-
         }
 
         BuildingStats stats = economy.Preview(_selected, _hovered, _added, out _);

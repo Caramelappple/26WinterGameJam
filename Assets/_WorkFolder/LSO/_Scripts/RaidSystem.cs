@@ -78,16 +78,23 @@ public sealed class RaidSystem : MonoBehaviour
     private void Spawn(RaidSO raid)
     {
         float angle = (int)raid.Direction * 90f + Random.Range(-shipData.AngleSpread, shipData.AngleSpread);
-        Vector3 direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
-        Vector3 origin = lighthouse.transform.position;
-        origin.y = island.WaterHeight;
-
-        Vector3 anchor = origin + direction * (GetCoastDistance(direction) + shipData.AnchorDistance);
+        Vector3 direction = GetHeading(angle);
+        Vector3 anchor = GetAnchor(direction);
         Ship ship = Instantiate(shipData.Prefab, anchor + direction * shipData.SpawnDistance, Quaternion.identity, transform);
         ship.Sail(shipData, raid, anchor);
         ship.OnFired += HandleFired;
         ship.OnSunk += HandleSunk;
         _ships.Add(ship);
+    }
+
+    public static Vector3 GetHeading(float angle) => Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+
+    public Vector3 GetAnchor(Vector3 direction)
+    {
+        Vector3 origin = lighthouse.transform.position;
+        origin.y = island.WaterHeight;
+
+        return origin + direction * (GetCoastDistance(direction) + shipData.AnchorDistance);
     }
 
     // 진입선 위에서 등대로부터 가장 먼 땅까지의 거리

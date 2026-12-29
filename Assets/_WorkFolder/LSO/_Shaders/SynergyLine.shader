@@ -4,6 +4,7 @@ Shader "LSO/SynergyLine"
     {
         _Dash("Dash", Float) = 0
         _Speed("Speed", Float) = 2
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("ZTest", Float) = 8
     }
 
     SubShader
@@ -14,7 +15,7 @@ Shader "LSO/SynergyLine"
         {
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
-            ZTest Always
+            ZTest [_ZTest]
             Cull Off
 
             HLSLPROGRAM

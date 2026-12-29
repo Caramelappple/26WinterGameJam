@@ -15,7 +15,9 @@ public sealed class RaidSystem : MonoBehaviour
     private const float ShoreStep = 0.1f;
     private const float MinMissRadius = 1.2f;
     private const float MaxMissRadius = 2.2f;
-    private const float SpreadJitter = 4f;
+    private const float SpreadJitter = 1f;
+    //배 폭의 몇 배 간격으로 세울지
+    private const float ShipGap = 1.25f;
     private const int WaveScoreWeight = 200;
     private const int HealthScoreWeight = 30;
     private const int SynergyScoreWeight = 25;
@@ -262,7 +264,7 @@ public sealed class RaidSystem : MonoBehaviour
         }
     }
 
-    // 같은 방향의 배들은 겹치지 않게 부채꼴로 고르게 벌린다
+    // 같은 방향의 배들은 겹치지 않을 만큼만 부채꼴로 고르게 벌린다
     private float GetSpread(ShipSO data, int index)
     {
         int order = 0;
@@ -275,7 +277,12 @@ public sealed class RaidSystem : MonoBehaviour
             total++;
         }
 
-        float even = total > 1 ? Mathf.Lerp(-data.AngleSpread, data.AngleSpread, order / (total - 1f)) : 0f;
+        Vector3 offset = GetAnchor(GetHeading((int)_lineup[index] * 90f), data) - lighthouse.transform.position;
+        offset.y = 0f;
+        float step = data.HalfSize.x * 2f * ShipGap / offset.magnitude * Mathf.Rad2Deg;
+        float spread = Mathf.Min(step * (total - 1) * 0.5f, data.AngleSpread);
+
+        float even = total > 1 ? Mathf.Lerp(-spread, spread, order / (total - 1f)) : 0f;
         return even + Random.Range(-SpreadJitter, SpreadJitter);
     }
 

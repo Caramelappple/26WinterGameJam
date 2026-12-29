@@ -23,7 +23,7 @@ MonoBehaviour:
   <LowHeight>k__BackingField: 4
   <DescendDistance>k__BackingField: 4
   <SpawnDistance>k__BackingField: 4
-  <AngleSpread>k__BackingField: 25
+  <AngleSpread>k__BackingField: 12
   <Damage>k__BackingField: 2
   <LastDamage>k__BackingField: 1
   <FirstDelay>k__BackingField: 1

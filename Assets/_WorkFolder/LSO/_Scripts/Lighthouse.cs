@@ -21,7 +21,8 @@ public sealed class Lighthouse : MonoBehaviour
     {
         island.TryGetTile(transform.position, out IslandTile tile);
         tile.Reserve();
-        transform.position = tile.Position;
+        //타일 높이는 옆 산비탈의 가장 높은 지점이라 그대로 쓰면 받침이 뜬다
+        transform.position = new Vector3(tile.Position.x, transform.position.y, tile.Position.z);
     }
 
     public void Repair()

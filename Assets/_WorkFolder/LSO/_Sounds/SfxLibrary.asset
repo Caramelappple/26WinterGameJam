@@ -116,3 +116,17 @@ MonoBehaviour:
     clips:
     - {fileID: 11400000, guid: b24d80d0855462a4d978b0d6ce6c9aa5, type: 2}
     interval: 0
+  - sound: 25
+    clips:
+    - {fileID: 11400000, guid: 63392d3273a0aae4fac5816e86f7f191, type: 2}
+    - {fileID: 11400000, guid: fce1c02bf36d0154f8c20c3a9894361b, type: 2}
+    - {fileID: 11400000, guid: 7b74ea88e77c9904cad8b893da56f253, type: 2}
+    interval: 0.5
+  - sound: 26
+    clips:
+    - {fileID: 11400000, guid: a9f1ae2bb6934e44ca93ff85f0d1282b, type: 2}
+    interval: 0.5
+  - sound: 27
+    clips:
+    - {fileID: 11400000, guid: ea7b9be39f9aeec48b881602ceff7ee5, type: 2}
+    interval: 0.5

@@ -9,7 +9,7 @@ public enum SfxId
     Select = 6, RotateLeft = 7, RotateRight = 8, Build = 9, Invalid = 10, Synergy = 11,
     Repair = 12, Coin = 13, Income = 14, Victory = 15, Defeat = 16,
     MenuHover = 17, MenuClick = 18, Ocean = 19, Wind = 20, Grass = 21, RubbleCrash = 22,
-    AirshipExplosion = 23, BombExplosion = 24
+    AirshipExplosion = 23, BombExplosion = 24, Seagull = 25, Crow = 26, Owl = 27
 }
 
 [CreateAssetMenu(menuName = "SO/Audio/SFX Library")]

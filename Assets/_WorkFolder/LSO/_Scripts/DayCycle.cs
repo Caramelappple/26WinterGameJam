@@ -21,6 +21,7 @@ public sealed class DayCycle : MonoSingleton<DayCycle>
     public event Action<bool> OnNightChanged;
 
     public bool IsNight { get; private set; }
+    public DayCycleSO Data => data;
 
     private void Update()
     {

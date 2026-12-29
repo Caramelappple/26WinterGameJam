@@ -15,6 +15,9 @@ MonoBehaviour:
   <DayLength>k__BackingField: 90
   <NightLength>k__BackingField: 90
   <FadeTime>k__BackingField: 8
+  <MorningLength>k__BackingField: 45
+  <BirdInterval>k__BackingField: {x: 12, y: 25}
+  <CrowChance>k__BackingField: 0.3
   <NightSun>k__BackingField: {r: 0.55, g: 0.65, b: 0.92, a: 1}
   <NightSunIntensity>k__BackingField: 0.42
   <NightAmbient>k__BackingField: {r: 0.21, g: 0.245, b: 0.34, a: 1}

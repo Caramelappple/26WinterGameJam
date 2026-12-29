@@ -55,6 +55,7 @@ public sealed class RaidSystem : MonoBehaviour
     private int _clearedWaves;
 
     public event Action OnChanged;
+    public event Action<int> OnStageCleared;
 
     public bool IsBattle { get; private set; }
     public bool IsWon { get; private set; }
@@ -408,7 +409,7 @@ public sealed class RaidSystem : MonoBehaviour
     //결과를 볼 시간을 준 뒤 섬을 넓히고 다음 스테이지를 시작한다
     private async UniTaskVoid MoveStage()
     {
-        toastChannel.Raise($"STAGE {stageSystem.Number} CLEAR");
+        OnStageCleared?.Invoke(stageSystem.Number);
         await UniTask.Delay(TimeSpan.FromSeconds(StageClearTime), cancellationToken: destroyCancellationToken);
         await EnterNextStage();
     }

@@ -53,6 +53,7 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private Button dayButton;
     [SerializeField] private TMP_Text dayLabel;
     [SerializeField] private RectTransform dayArrows;
+    [SerializeField] private StageClearBanner clearBanner;
 
     [Header("등대")]
     [SerializeField] private Lighthouse lighthouse;
@@ -124,6 +125,7 @@ public sealed class BuildHud : MonoBehaviour
         hudToggleButton.onClick.AddListener(ToggleHud);
         lineToggleButton.onClick.AddListener(ToggleLines);
         raidSystem.OnChanged += Refresh;
+        raidSystem.OnStageCleared += clearBanner.Show;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
         lighthouse.Health.OnDamaged += HandleDamaged;
 
@@ -145,6 +147,7 @@ public sealed class BuildHud : MonoBehaviour
         hudToggleButton.onClick.RemoveListener(ToggleHud);
         lineToggleButton.onClick.RemoveListener(ToggleLines);
         raidSystem.OnChanged -= Refresh;
+        raidSystem.OnStageCleared -= clearBanner.Show;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
         lighthouse.Health.OnDamaged -= HandleDamaged;
 

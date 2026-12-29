@@ -461,6 +461,10 @@ PrefabInstance:
       propertyPath: economy
       value: 
       objectReference: {fileID: 1745680500}
+    - target: {fileID: 5472873824861965847, guid: cfeee725a7c7e7947bc86511bb31f188, type: 3}
+      propertyPath: raidSystem
+      value: 
+      objectReference: {fileID: 4988369573378949403}
     - target: {fileID: 5537524482006922125, guid: cfeee725a7c7e7947bc86511bb31f188, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.50000095
@@ -956,6 +960,18 @@ PrefabInstance:
       propertyPath: raidSystem
       value: 
       objectReference: {fileID: 4988369573378949403}
+    - target: {fileID: 1061296525239593482, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: cooldownRing
+      value: 
+      objectReference: {fileID: 4988369573378949404}
+    - target: {fileID: 4596111897535748870, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_Type
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4596111897535748870, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: m_FillOrigin
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4603149893732550730, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: island
       value: 
@@ -1100,6 +1116,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eafc73338e38e69409ec4681721dcbe0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaidSystem
+--- !u!114 &4988369573378949404 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4596111897535748870, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+  m_PrefabInstance: {fileID: 4988369573378949402}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

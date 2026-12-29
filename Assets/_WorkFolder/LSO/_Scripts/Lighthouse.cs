@@ -7,15 +7,31 @@ public sealed class Lighthouse : MonoBehaviour
     [Header("연결")]
     [SerializeField] private Island island;
     [SerializeField] private Economy economy;
+    [SerializeField] private RaidSystem raidSystem;
 
     [Header("수리")]
     [SerializeField] private int repairCost = 12;
     [SerializeField] private float repairAmount = 6f;
+    [SerializeField, Min(0.1f)] private float battleCooldown = 5f;
+
+    private float _readyTime;
 
     [field: SerializeField] public HealthComponent Health { get; private set; }
     public int RepairCost => repairCost;
     public float RepairAmount => repairAmount;
-    public bool CanRepair => Health.CurrentHealth < Health.MaxHealth && economy.Coins >= repairCost;
+    // 0에서 시작해 1이 되면 다시 수리할 수 있다
+    public float CooldownProgress => Mathf.Clamp01(1f - (_readyTime - Time.time) / battleCooldown);
+    public bool CanRepair => CooldownProgress >= 1f && Health.CurrentHealth < Health.MaxHealth && economy.Coins >= repairCost;
+
+    private void OnEnable() => raidSystem.OnChanged += HandleRaidChanged;
+
+    private void OnDisable() => raidSystem.OnChanged -= HandleRaidChanged;
+
+    private void HandleRaidChanged()
+    {
+        if (!raidSystem.IsBattle)
+            _readyTime = 0f;
+    }
 
     private void Start()
     {
@@ -28,6 +44,10 @@ public sealed class Lighthouse : MonoBehaviour
     public void Repair()
     {
         if (!CanRepair) return;
+
+        // 코인과 체력이 바뀌며 HUD가 갱신되므로 쿨타임을 먼저 건다
+        if (raidSystem.IsBattle)
+            _readyTime = Time.time + battleCooldown;
 
         economy.Spend(repairCost);
         Health.CurrentHealth += repairAmount;

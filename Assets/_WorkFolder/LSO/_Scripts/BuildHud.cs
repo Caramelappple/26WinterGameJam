@@ -46,6 +46,7 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private TMP_Text repairLabel;
     [SerializeField] private Image healthRing;
+    [SerializeField] private Image cooldownRing;
 
     private readonly List<SynergyLink> _added = new();
     private readonly List<BuildingButton> _buttons = new();
@@ -138,6 +139,15 @@ public sealed class BuildHud : MonoBehaviour
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo)
             .SetLink(gameObject);
+    }
+
+    // 쿨타임은 끝나도 이벤트가 없어서 매 프레임 확인한다
+    private void Update() => RefreshRepair();
+
+    private void RefreshRepair()
+    {
+        cooldownRing.fillAmount = lighthouse.CooldownProgress;
+        repairButton.interactable = !raidSystem.IsLost && lighthouse.CanRepair;
     }
 
     private void HandleSelected(BuildingSO source)
@@ -233,7 +243,7 @@ public sealed class BuildHud : MonoBehaviour
 
     private void RefreshLighthouse()
     {
-        repairButton.interactable = !raidSystem.IsBattle && !raidSystem.IsLost && lighthouse.CanRepair;
+        RefreshRepair();
         healthLabel.text = $"{lighthouse.Health.CurrentHealth:0}/{lighthouse.Health.MaxHealth:0}";
         healthRing.DOKill();
         healthRing.DOFillAmount(lighthouse.Health.CurrentHealth / lighthouse.Health.MaxHealth, RingTime).SetLink(gameObject);

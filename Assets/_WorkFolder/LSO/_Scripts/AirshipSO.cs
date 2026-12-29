@@ -7,7 +7,11 @@ public sealed class AirshipSO : ScriptableObject
     [field: SerializeField] public int Bounty { get; private set; } = 30;
 
     [field: Header("능력치")]
-    [field: SerializeField] public float Health { get; private set; } = 450f;
+    [field: SerializeField] public float Health { get; private set; } = 1350f;
+    [field: Tooltip("등대에서 먼 외곽에 있을 때 포탄에 맞을 확률")]
+    [field: SerializeField, Range(0f, 1f)] public float FarHitChance { get; private set; } = 0.1f;
+    [field: Tooltip("멈출 자리에서 이 거리 안에 들어오면 빗나가지 않는다")]
+    [field: SerializeField] public float NearDistance { get; private set; } = 4f;
 
     [field: Header("이동")]
     [field: SerializeField] public float Speed { get; private set; } = 0.6f;

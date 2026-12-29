@@ -34,6 +34,8 @@ public sealed class Airship : Enemy
     public AirshipSO Source { get; private set; }
     public override int Bounty => _isArrived ? 0 : Source.Bounty;
     public override bool IsAir => true;
+    public override float HitChance
+        => Vector3.Distance(transform.position, _stop) > Source.NearDistance ? Source.FarHitChance : 1f;
     public override bool IsCleared => base.IsCleared && _isReleased;
 
     public void Fly(AirshipSO source, Island island, Vector3 lighthouse)

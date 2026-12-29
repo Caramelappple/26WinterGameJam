@@ -64,6 +64,7 @@ public sealed class RaidSystem : MonoBehaviour
     public bool IsReady => !IsBattle && !IsWon && !IsLost && !IsStageCleared;
     public RaidSO NextRaid => stageSystem.Current.Raids[_index];
     public int WaveCount => stageSystem.Current.Raids.Length;
+    public int StageNumber => stageSystem.Number;
     public IReadOnlyList<RaidDirection> NextDirections => _directions;
     public RaidDirection BalloonDirection { get; private set; }
 

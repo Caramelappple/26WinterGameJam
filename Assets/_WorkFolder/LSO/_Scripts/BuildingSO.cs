@@ -28,7 +28,7 @@ public sealed class BuildingSO : ScriptableObject
     [field: SerializeField] public float Damage { get; private set; }
     [field: SerializeField] public float Delay { get; private set; }
     [field: SerializeField] public TargetPriority Priority { get; private set; }
-    [field: Tooltip("켜면 열기구와 비행선만 쏘고 고공에서도 빗나가지 않는다")]
+    [field: Tooltip("켜면 열기구와 비행선만 쏜다")]
     [field: SerializeField] public bool AirOnly { get; private set; }
     [field: Tooltip("0이면 광역 피해가 없다")]
     [field: SerializeField] public float SplashRadius { get; private set; }

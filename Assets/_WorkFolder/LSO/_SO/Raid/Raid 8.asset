@@ -16,5 +16,5 @@ MonoBehaviour:
   <SpawnInterval>k__BackingField: 1.2
   <Approach>k__BackingField: 2
   direction: 0
-  count: 8
+  count: 6
   groups: 

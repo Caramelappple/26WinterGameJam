@@ -12,8 +12,10 @@ public sealed class Lighthouse : MonoBehaviour
 
     [Header("수리")]
     [SerializeField] private int repairCost = 12;
+    [SerializeField, Min(0)] private int repairCostPerStage = 6;
     [SerializeField] private float repairAmount = 6f;
     [SerializeField, Min(0.1f)] private float battleCooldown = 5f;
+    [SerializeField, Min(0f)] private float cooldownPerStage = 1f;
 
     [Header("공격")]
     [SerializeField] private BuildingSO source;
@@ -25,11 +27,12 @@ public sealed class Lighthouse : MonoBehaviour
     public BuildingSO Source => source;
     public IslandTile Tile { get; private set; }
     public BuildingStats Stats => new(0, source.Range, source.Damage, source.Delay, 0f);
-    public int RepairCost => repairCost;
+    public int RepairCost => repairCost + (raidSystem.StageNumber - 1) * repairCostPerStage;
     public float RepairAmount => repairAmount;
+    public float RepairCooldown => battleCooldown + (raidSystem.StageNumber - 1) * cooldownPerStage;
     // 0에서 시작해 1이 되면 다시 수리할 수 있다
-    public float CooldownProgress => Mathf.Clamp01(1f - (_readyTime - Time.time) / battleCooldown);
-    public bool CanRepair => CooldownProgress >= 1f && Health.CurrentHealth < Health.MaxHealth && economy.Coins >= repairCost;
+    public float CooldownProgress => Mathf.Clamp01(1f - (_readyTime - Time.time) / RepairCooldown);
+    public bool CanRepair => CooldownProgress >= 1f && Health.CurrentHealth < Health.MaxHealth && economy.Coins >= RepairCost;
 
     private void OnEnable() => raidSystem.OnChanged += HandleRaidChanged;
 
@@ -62,9 +65,9 @@ public sealed class Lighthouse : MonoBehaviour
 
         // 코인과 체력이 바뀌며 HUD가 갱신되므로 쿨타임을 먼저 건다
         if (raidSystem.IsBattle)
-            _readyTime = Time.time + battleCooldown;
+            _readyTime = Time.time + RepairCooldown;
 
-        economy.Spend(repairCost);
+        economy.Spend(RepairCost);
         Health.CurrentHealth += repairAmount;
     }
 }

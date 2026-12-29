@@ -20,7 +20,7 @@ MonoBehaviour:
     interval: 0.105
   - sound: 1
     clips:
-    - {fileID: 11400000, guid: 08fa4c37e1755abbc575fd668a04b0e0, type: 2}
+    - {fileID: 11400000, guid: 5c7071dcee703bc43b3d8a9575464b73, type: 2}
     interval: 0.19
   - sound: 2
     clips:

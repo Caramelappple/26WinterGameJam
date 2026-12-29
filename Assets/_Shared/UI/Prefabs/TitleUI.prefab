@@ -30,10 +30,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1804053572529138738}
+  m_Father: {fileID: 8796950683122520448}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.078947365, y: 0.4548353}
-  m_AnchorMax: {x: 0.11124402, y: 0.51009566}
+  m_AnchorMin: {x: 0.049751237, y: 0.08064548}
+  m_AnchorMax: {x: 0.18407962, y: 0.91935545}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -183,8 +183,6 @@ RectTransform:
   - {fileID: 1663134473951073471}
   - {fileID: 7775845263651471067}
   - {fileID: 1185312543863024802}
-  - {fileID: 4118640720006637901}
-  - {fileID: 484231436738579709}
   - {fileID: 1311586852367530981}
   - {fileID: 8796950683122520448}
   - {fileID: 2965482335442639791}
@@ -327,6 +325,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2321107193747966697}
+  - {fileID: 484231436738579709}
   m_Father: {fileID: 1804053572529138738}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.066985644, y: 0.44952178}
@@ -954,10 +953,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1804053572529138738}
+  m_Father: {fileID: 1311586852367530981}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.074760765, y: 0.544102}
-  m_AnchorMax: {x: 0.11543062, y: 0.60998935}
+  m_AnchorMin: {x: 0.03233831, y: 0}
+  m_AnchorMax: {x: 0.20149255, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1352,7 +1351,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 799553797679573836, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4118640720006637901}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       insertIndex: -1

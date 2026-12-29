@@ -24,12 +24,12 @@ MonoBehaviour:
   - {r: 0.7215686, g: 0.7254902, b: 0.6352941, a: 1}
   <Cost>k__BackingField: 42
   <Income>k__BackingField: 0
-  <Range>k__BackingField: 5.2
-  <Damage>k__BackingField: 18
+  <Range>k__BackingField: 5.8
+  <Damage>k__BackingField: 25
   <Delay>k__BackingField: 2.2
   <Priority>k__BackingField: 0
   <SplashRadius>k__BackingField: 1.8
-  <SplashDamage>k__BackingField: 12
+  <SplashDamage>k__BackingField: 16
   maxSlope: 0.4
   terrains:
   - {fileID: 11400000, guid: cc9587a60365d024e9a8d4b6034c9031, type: 2}

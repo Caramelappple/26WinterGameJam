@@ -953,6 +953,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2065335182}
     - target: {fileID: 1061296525239593482, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: uiManager
+      value: 
+      objectReference: {fileID: 2065335182}
+    - target: {fileID: 1061296525239593482, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: lighthouse
       value: 
       objectReference: {fileID: 2005272013}

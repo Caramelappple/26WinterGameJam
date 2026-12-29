@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using DG.Tweening;
 using TMPro;
+using UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,6 +17,11 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private Economy economy;
     [SerializeField] private BuildSystem buildSystem;
     [SerializeField] private BuildController controller;
+    [SerializeField] private UIManager uiManager;
+
+    [Header("UI 표시")]
+    [SerializeField] private CanvasGroup hudContents;
+    [SerializeField] private UnityEngine.UI.Button hudToggleButton;
 
     [Header("건설 바")]
     [SerializeField] private BuildingButton buttonPrefab;
@@ -102,11 +108,12 @@ public sealed class BuildHud : MonoBehaviour
         repairButton.onClick.AddListener(lighthouse.Repair);
         prevButton.onClick.AddListener(ShowPrevPage);
         nextButton.onClick.AddListener(ShowNextPage);
+        hudToggleButton.onClick.AddListener(ToggleHud);
         raidSystem.OnChanged += Refresh;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
 
         foreach (BuildingButton button in _buttons)
-            button.OnClicked += controller.Select;
+            button.OnClicked += controller.ToggleSelection;
     }
 
     private void OnDisable()
@@ -118,17 +125,30 @@ public sealed class BuildHud : MonoBehaviour
         repairButton.onClick.RemoveListener(lighthouse.Repair);
         prevButton.onClick.RemoveListener(ShowPrevPage);
         nextButton.onClick.RemoveListener(ShowNextPage);
+        hudToggleButton.onClick.RemoveListener(ToggleHud);
         raidSystem.OnChanged -= Refresh;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
 
         foreach (BuildingButton button in _buttons)
-            button.OnClicked -= controller.Select;
+            button.OnClicked -= controller.ToggleSelection;
     }
 
     private void Start()
     {
         MoveArrows();
         Refresh();
+    }
+
+    private void ToggleHud()
+    {
+        bool isHidden = !uiManager.IsHudHidden;
+        uiManager.SetHudHidden(isHidden);
+        hudContents.alpha = isHidden ? 0f : 1f;
+        hudContents.interactable = !isHidden;
+        hudContents.blocksRaycasts = !isHidden;
+
+        if (isHidden)
+            controller.Deselect();
     }
 
     private void MoveArrows()
@@ -276,15 +296,18 @@ public sealed class BuildHud : MonoBehaviour
     // 지어진 건물, 배치 미리보기, 선택한 건물 순으로 보여준다
     private void RefreshInfo()
     {
-        bool isOccupied = _hovered is not null && _hovered.IsOccupied;
-        infoPanel.SetActive(isOccupied || _selected);
+        Building hoveredBuilding = _hovered?.Building;
+        bool showInfo = hoveredBuilding || _selected;
+        infoPanel.SetActive(showInfo);
+        if (!showInfo) return;
+
         _text.Clear();
 
-        if (isOccupied)
-            WriteBuilding(_hovered.Building);
-        else if (_selected && _hovered is not null)
+        if (hoveredBuilding)
+            WriteBuilding(hoveredBuilding);
+        else if (_hovered is not null)
             WritePreview();
-        else if (_selected)
+        else
             _text.Append($"{_selected.BuildingName}\n건설비 {_selected.Cost}\n{_selected.Description}\n\n빈 칸에 올리면 예상 효과가 보입니다");
 
         infoLabel.text = _text.ToString();

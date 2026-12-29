@@ -43,12 +43,15 @@ public sealed class BuildController : MonoBehaviour
     private IslandTile _notified;
     private Building _preview;
     private readonly List<Material> _ghosts = new();
+    private readonly List<RaycastResult> _clickHits = new();
     private float _yaw;
 
     public IReadOnlyList<BuildingSO> Buildings => buildings;
 
     public event Action<BuildingSO> OnSelected;
     public event Action<IslandTile> OnHovered;
+
+    private bool CanInteract => !uiManager.IsOpen && !uiManager.IsHudHidden;
 
     private void Awake()
     {
@@ -61,8 +64,6 @@ public sealed class BuildController : MonoBehaviour
         input.OnPointerMove += HandlePointerMove;
         input.OnPressClick += HandleClick;
         input.OnKeyPressRotate += HandleRotate;
-        uiManager.CancelInterceptor = TryDeselect;
-        _buildSystem.OnBuilt += HandleChanged;
         _buildSystem.OnRemoved += HandleChanged;
         selectAction.performed += HandleSelect;
         removeAction.performed += HandleRemovePress;
@@ -76,8 +77,6 @@ public sealed class BuildController : MonoBehaviour
         input.OnPointerMove -= HandlePointerMove;
         input.OnPressClick -= HandleClick;
         input.OnKeyPressRotate -= HandleRotate;
-        uiManager.CancelInterceptor = null;
-        _buildSystem.OnBuilt -= HandleChanged;
         _buildSystem.OnRemoved -= HandleChanged;
         selectAction.performed -= HandleSelect;
         removeAction.performed -= HandleRemovePress;
@@ -88,9 +87,8 @@ public sealed class BuildController : MonoBehaviour
 
     private void Update()
     {
-        // 일시정지나 결과창이 열려 있으면 땅을 누를 수 없다
         _hovered = null;
-        _isHovering = !uiManager.IsOpen && TryFindTile(out _hovered);
+        _isHovering = CanInteract && !EventSystem.current.IsPointerOverGameObject() && TryFindTile(out _hovered);
 
         if (_isHovering)
             grid.SetHover(_hovered);
@@ -101,8 +99,15 @@ public sealed class BuildController : MonoBehaviour
         UpdatePreview();
     }
 
-    public void Select(BuildingSO source)
+    public void ToggleSelection(BuildingSO source)
     {
+        if (!CanInteract) return;
+        if (_selected == source)
+        {
+            Deselect();
+            return;
+        }
+
         _selected = source;
         grid.Show(source);
         CreatePreview(source);
@@ -111,18 +116,12 @@ public sealed class BuildController : MonoBehaviour
 
     public void Deselect()
     {
+        if (!_selected) return;
+
         _selected = null;
         grid.Hide();
         DestroyPreview();
         OnSelected?.Invoke(null);
-    }
-
-    private bool TryDeselect()
-    {
-        if (!_selected) return false;
-
-        Deselect();
-        return true;
     }
 
     public static string GetMessage(BuildResult result) => result switch
@@ -142,11 +141,28 @@ public sealed class BuildController : MonoBehaviour
 
     private void HandleClick()
     {
-        if (!_isHovering || !_selected) return;
+        if (!CanInteract || !_selected) return;
 
-        BuildResult result = _buildSystem.TryBuild(_hovered, _selected, GetRotation());
-        if (result != BuildResult.Success)
-            toastChannel.Raise(GetMessage(result));
+        // 클릭 입력은 EventSystem의 이번 프레임 포인터 갱신보다 먼저 들어온다.
+        EventSystem eventSystem = EventSystem.current;
+        eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = _pointer }, _clickHits);
+        if (_clickHits.Count > 0)
+        {
+            bool hitBuildingButton = _clickHits[0].gameObject.GetComponentInParent<BuildingButton>();
+            _clickHits.Clear();
+            if (!hitBuildingButton)
+                Deselect();
+            return;
+        }
+
+        if (TryFindTile(out IslandTile tile))
+        {
+            BuildResult result = _buildSystem.TryBuild(tile, _selected, GetRotation());
+            if (result != BuildResult.Success)
+                toastChannel.Raise(GetMessage(result));
+        }
+
+        Deselect();
     }
 
     private void HandleRemovePress(InputAction.CallbackContext context)
@@ -158,25 +174,29 @@ public sealed class BuildController : MonoBehaviour
     // 우클릭 드래그는 카메라 회전이라 끌었으면 아무것도 하지 않는다
     private void HandleRemoveRelease(InputAction.CallbackContext context)
     {
-        if (_isDragging || uiManager.IsOpen) return;
-        // 건물을 고른 상태의 우클릭은 삭제가 아니라 선택 해제다
-        if (TryDeselect() || !_isHovering) return;
+        if (!CanInteract || _isDragging) return;
 
-        _buildSystem.TryRemove(_hovered);
+        // 건물을 고른 상태의 우클릭은 삭제가 아니라 선택 해제다
+        if (_selected)
+        {
+            Deselect();
+            return;
+        }
+
+        if (_isHovering)
+            _buildSystem.TryRemove(_hovered);
     }
 
     private void HandleSelect(InputAction.CallbackContext context)
     {
-        if (uiManager.IsOpen) return;
-
         int index = selectAction.GetBindingIndexForControl(context.control);
-        if (index < buildings.Length)
-            Select(buildings[index]);
+        if (index >= 0 && index < buildings.Length)
+            ToggleSelection(buildings[index]);
     }
 
     private void HandleRotate(float direction)
     {
-        if (uiManager.IsOpen || !_selected) return;
+        if (!CanInteract || !_selected) return;
 
         _yaw = Mathf.Repeat(_yaw + direction * RotateStep, 360f);
     }
@@ -255,8 +275,6 @@ public sealed class BuildController : MonoBehaviour
     private bool TryFindTile(out IslandTile tile)
     {
         tile = null;
-        if (EventSystem.current.IsPointerOverGameObject()) return false;
-
         Ray ray = _camera.ScreenPointToRay(_pointer);
         if (!Physics.Raycast(ray, out RaycastHit hit, RayDistance, groundMask)) return false;
         if (!hit.collider.TryGetComponent(out Building building)) return island.TryGetTile(hit.point, out tile);

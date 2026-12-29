@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using DevLib.InputSO;
 using UnityEngine;
@@ -15,11 +14,17 @@ namespace UI
         [SerializeField] private UIPanel pausePanel;
 
         private readonly List<UIPanel> _panels = new();
+        private Canvas _canvas;
+        private UnityEngine.UI.GraphicRaycaster _raycaster;
 
         public bool IsOpen => _panels.Count > 0;
+        public bool IsHudHidden { get; private set; }
 
-        // 열린 패널이 없을 때 게임 쪽에서 취소 입력을 먼저 쓰면 true를 돌려준다
-        public Func<bool> CancelInterceptor { get; set; }
+        private void Awake()
+        {
+            TryGetComponent(out _canvas);
+            TryGetComponent(out _raycaster);
+        }
 
         private void OnEnable() => input.OnKeyPressCancel += HandleCancel;
 
@@ -30,6 +35,12 @@ namespace UI
         }
 
         public bool IsTop(UIPanel panel) => IsOpen && _panels[^1] == panel;
+
+        public void SetHudHidden(bool isHidden)
+        {
+            IsHudHidden = isHidden;
+            RefreshHudVisibility();
+        }
 
         public void Open(UIPanel panel)
         {
@@ -63,7 +74,6 @@ namespace UI
                 return;
             }
 
-            if (_panels.Count == 0 && CancelInterceptor != null && CancelInterceptor()) return;
             if (!canPause) return;
             if (_panels.Count > 0 && !_panels[^1].CanPause) return;
 
@@ -76,6 +86,16 @@ namespace UI
                 _panels[i].SetInteractable(i == _panels.Count - 1);
 
             Time.timeScale = _panels.Exists(panel => panel.PausesGame) ? 0f : 1f;
+            if (IsHudHidden)
+                RefreshHudVisibility();
+        }
+
+        private void RefreshHudVisibility()
+        {
+            // 감상 모드에서도 일시정지와 결과창을 사용할 수 있다
+            bool isVisible = !IsHudHidden || IsOpen;
+            if (_canvas) _canvas.enabled = isVisible;
+            if (_raycaster) _raycaster.enabled = isVisible;
         }
     }
 }

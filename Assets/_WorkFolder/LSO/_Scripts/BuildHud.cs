@@ -16,7 +16,11 @@ public sealed class BuildHud : MonoBehaviour
     private const float ArrowTime = 0.5f;
     private const float HiddenIconAlpha = 0.35f;
     private const float IconFadeTime = 0.1f;
+#if UNITY_EDITOR
+    private const int MaxGameSpeed = 5;
+#else
     private const int MaxGameSpeed = 3;
+#endif
 
     [Header("연결")]
     [SerializeField] private Economy economy;

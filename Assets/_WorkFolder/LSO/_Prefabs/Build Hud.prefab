@@ -4180,6 +4180,7 @@ MonoBehaviour:
   dayButton: {fileID: 4177017772465139046}
   dayLabel: {fileID: 3986618181390284754}
   raidLabel: {fileID: 6238051402451534337}
+  dayArrows: {fileID: 2406782196734551921}
   lighthouse: {fileID: 0}
   repairButton: {fileID: 723056796139243351}
   healthLabel: {fileID: 7949776653660399131}

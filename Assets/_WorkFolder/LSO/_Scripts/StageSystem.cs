@@ -33,7 +33,7 @@ public sealed class StageSystem : MonoBehaviour
         TerrainData previous = _expanded;
         _expanded = generator.Create(seed);
 
-        await lift.Rise(ground, _expanded, generator.NewLand, destroyCancellationToken);
+        await lift.Rise(ground, _expanded, generator.NewLand, cameraRig, destroyCancellationToken);
 
         Destroy(previous);
         island.ReadGround();

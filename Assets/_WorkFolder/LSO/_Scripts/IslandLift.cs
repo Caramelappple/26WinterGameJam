@@ -21,13 +21,14 @@ public sealed class IslandLift : MonoBehaviour
     [SerializeField] private ParticleSystem spray;
     [SerializeField] private float riseTime = 4f;
     [SerializeField] private float shake = 0.05f;
+    [SerializeField] private float cameraShake = 0.12f;
     [Tooltip("1초에 물가에서 튀는 물방울 수")]
     [SerializeField] private float sprayRate = 260f;
 
     private float _height;
     private float _sprayCount;
 
-    public async UniTask Rise(Terrain ground, TerrainData expanded, IReadOnlyList<Vector3> land, CancellationToken token)
+    public async UniTask Rise(Terrain ground, TerrainData expanded, IReadOnlyList<Vector3> land, CameraRig cameraRig, CancellationToken token)
     {
         SetControl(false);
         Vector3 origin = ground.transform.position;
@@ -40,7 +41,11 @@ public sealed class IslandLift : MonoBehaviour
 
         await DOTween.To(() => _height, height => Move(rising.transform, origin, height), 0f, riseTime)
             .SetEase(Ease.InOutSine)
-            .OnUpdate(() => Splash(land))
+            .OnUpdate(() =>
+            {
+                Splash(land);
+                cameraRig.Shake(cameraShake * Mathf.Clamp01(-_height));
+            })
             .SetLink(rising.gameObject)
             .ToUniTask(cancellationToken: token);
 

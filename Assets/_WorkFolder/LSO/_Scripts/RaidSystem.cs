@@ -45,6 +45,8 @@ public sealed class RaidSystem : MonoBehaviour
 
     private CancellationTokenSource _cancel;
     private int _index;
+    //지난 스테이지들의 웨이브 수
+    private int _clearedWaves;
 
     public event Action OnChanged;
 
@@ -267,7 +269,7 @@ public sealed class RaidSystem : MonoBehaviour
 
     private int CalculateScore()
     {
-        int reachedWave = _index + 1;
+        int reachedWave = _clearedWaves + _index + 1;
         int healthScore = Mathf.RoundToInt(lighthouse.Health.CurrentHealth * HealthScoreWeight);
         return reachedWave * WaveScoreWeight + healthScore
             + economy.Links.Count * SynergyScoreWeight + economy.Coins * GoldScoreWeight;
@@ -279,6 +281,7 @@ public sealed class RaidSystem : MonoBehaviour
         toastChannel.Raise($"STAGE {stageSystem.Number} CLEAR");
         await UniTask.Delay(TimeSpan.FromSeconds(StageClearTime), cancellationToken: destroyCancellationToken);
         RemoveShips();
+        _clearedWaves += WaveCount;
         _index = 0;
         await stageSystem.Expand();
 

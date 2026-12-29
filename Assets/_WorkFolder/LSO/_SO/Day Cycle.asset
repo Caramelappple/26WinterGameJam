@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ce29f96968c4914ba19b5f355e0cee1, type: 3}
+  m_Name: Day Cycle
+  m_EditorClassIdentifier: Assembly-CSharp::DayCycleSO
+  <DayLength>k__BackingField: 90
+  <NightLength>k__BackingField: 90
+  <FadeTime>k__BackingField: 8
+  <NightSun>k__BackingField: {r: 0.55, g: 0.65, b: 0.92, a: 1}
+  <NightSunIntensity>k__BackingField: 0.42
+  <NightAmbient>k__BackingField: {r: 0.21, g: 0.245, b: 0.34, a: 1}
+  <NightFog>k__BackingField: {r: 0.07, g: 0.12, b: 0.24, a: 1}
+  <DuskSun>k__BackingField: {r: 1, g: 0.6, b: 0.38, a: 1}
+  <DuskFog>k__BackingField: {r: 0.95, g: 0.62, b: 0.5, a: 1}
+  <DuskStrength>k__BackingField: 0.6

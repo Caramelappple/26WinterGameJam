@@ -31,9 +31,9 @@ public sealed class BuildingButton : MonoBehaviour
         divider.SetActive(hasDivider);
     }
 
-    public void Refresh(bool isSelected)
+    public void Refresh(int price, bool isSelected)
     {
-        label.text = Source.Cost.ToString();
+        label.text = price.ToString();
         highlight.SetActive(isSelected);
     }
 

@@ -226,7 +226,7 @@ public sealed class BuildHud : MonoBehaviour
     private void Refresh()
     {
         foreach (BuildingButton button in _buttons)
-            button.Refresh(button.Source == _selected);
+            button.Refresh(economy.GetPrice(button.Source), button.Source == _selected);
 
         RefreshEconomy();
         RefreshRaid();
@@ -385,6 +385,9 @@ public sealed class BuildHud : MonoBehaviour
         {
             _text.Append($"<color=#FFB29E>{BuildController.GetMessage(result)}</color>");
             return;
+        if (source.CostGrowth > 0f)
+            _text.Append($"\n지을 때마다 가격 +{source.CostGrowth * 100f:0}%");
+
         }
 
         BuildingStats stats = economy.Preview(_selected, _hovered, _added, out _);

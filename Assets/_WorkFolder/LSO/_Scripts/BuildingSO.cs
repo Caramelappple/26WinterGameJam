@@ -20,6 +20,8 @@ public sealed class BuildingSO : ScriptableObject
 
     [field: Header("경제")]
     [field: SerializeField] public int Cost { get; private set; }
+    [field: Tooltip("같은 건물을 지을 때마다 가격이 오르는 비율. 0이면 그대로")]
+    [field: SerializeField, Min(0f)] public float CostGrowth { get; private set; }
     [field: SerializeField] public int Income { get; private set; }
 
     [field: Header("전투")]

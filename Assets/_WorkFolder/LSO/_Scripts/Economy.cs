@@ -51,6 +51,18 @@ public sealed class Economy : MonoBehaviour
 
     private void Start() => Notify();
 
+    public int GetPrice(BuildingSO source)
+    {
+        int count = 0;
+        foreach (Placement placement in _placements)
+        {
+            if (placement.Source == source)
+                count++;
+        }
+
+        return Mathf.RoundToInt(source.Cost * Mathf.Pow(1f + source.CostGrowth, count));
+    }
+
     public void Pay(int price) => Coins -= price;
 
     public void Spend(int price)

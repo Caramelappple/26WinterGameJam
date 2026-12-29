@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CombatSystem;
 using UnityEngine;
 
@@ -13,6 +14,10 @@ public sealed class Lighthouse : MonoBehaviour
     [SerializeField] private int repairCost = 12;
     [SerializeField] private float repairAmount = 6f;
     [SerializeField, Min(0.1f)] private float battleCooldown = 5f;
+
+    [Header("공격")]
+    [SerializeField] private BuildingSO source;
+    [SerializeField] private Turret turret;
 
     private float _readyTime;
 
@@ -39,6 +44,13 @@ public sealed class Lighthouse : MonoBehaviour
         tile.Reserve();
         //타일 높이는 옆 산비탈의 가장 높은 지점이라 그대로 쓰면 받침이 뜬다
         transform.position = new Vector3(tile.Position.x, transform.position.y, tile.Position.z);
+    }
+
+    public Turret Arm(IReadOnlyList<Ship> ships)
+    {
+        BuildingStats stats = new(0, source.Range, source.Damage, source.Delay, 0f);
+        turret.Arm(source, stats, ships, transform.position);
+        return turret;
     }
 
     public void Repair()

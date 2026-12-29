@@ -206,6 +206,7 @@ public sealed class RaidSystem : MonoBehaviour
     private void ArmTurrets()
     {
         _turrets.Clear();
+        _turrets.Add(lighthouse.Arm(_ships));
         foreach (IslandTile tile in island.Tiles)
         {
             if (!tile.IsOccupied || !tile.Building.TryGetComponent(out Turret turret)) continue;

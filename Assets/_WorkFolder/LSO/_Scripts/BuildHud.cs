@@ -57,10 +57,12 @@ public sealed class BuildHud : MonoBehaviour
     private BuildingSO _selected;
     private IslandTile _hovered;
     private Tween _arrowTween;
+    private Graphic _arrowGraphic;
     private int _page;
 
     private void Awake()
     {
+        _arrowGraphic = dayArrows.GetComponent<Graphic>();
         CreateWaveMarks();
         CreateButtons();
         ShowPage(0);
@@ -201,6 +203,12 @@ public sealed class BuildHud : MonoBehaviour
         bool isReady = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
         dayButton.interactable = isReady;
         dayLabel.text = GetRaidText();
+
+        // 글자와 화살표는 버튼의 타겟 그래픽이 아니라서 같은 색을 직접 입힌다
+        ColorBlock colors = dayButton.colors;
+        Color tint = (isReady ? colors.normalColor : colors.disabledColor) * colors.colorMultiplier;
+        dayLabel.CrossFadeColor(tint, colors.fadeDuration, true, true);
+        _arrowGraphic.CrossFadeColor(tint, colors.fadeDuration, true, true);
 
         // 왕복의 중간 지점이 화살표의 원래 위치
         if (isReady)

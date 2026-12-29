@@ -30,6 +30,7 @@ public sealed class SynergySO : ScriptableObject
 
     [field: Header("효과")]
     [field: SerializeField] public SynergyStat Stat { get; private set; }
+    [field: Tooltip("Delay는 비율이라 -0.3이면 발사 간격이 30% 줄어든다")]
     [field: SerializeField] public float Amount { get; private set; }
 
     [field: Header("표시")]

@@ -97,7 +97,7 @@ public static class SynergyNetwork
                     damage += amount;
                     break;
                 case SynergyStat.Delay:
-                    delay += amount;
+                    delay *= 1f + amount;
                     break;
                 case SynergyStat.FirstHit:
                     firstHit += amount;

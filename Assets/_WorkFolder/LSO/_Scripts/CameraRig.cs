@@ -30,6 +30,8 @@ public sealed class CameraRig : MonoBehaviour
     [SerializeField] private float distance = 30f;
     [SerializeField] private float minZoom = 2.5f;
     [SerializeField] private float maxZoom = 9f;
+    [Tooltip("이보다 큰 섬은 크기에 맞춰 멀리서 본다")]
+    [SerializeField] private float framedRadius = 7f;
 
     private Vector3 _center;
     private float _radius;
@@ -39,6 +41,7 @@ public sealed class CameraRig : MonoBehaviour
     private float _dragLength;
     private float _pitch;
     private float _targetPitch;
+    private float _baseZoom;
     private float _startZoom;
     private float _targetZoom;
 
@@ -49,8 +52,7 @@ public sealed class CameraRig : MonoBehaviour
         _targetYaw = _yaw;
         _pitch = pitch;
         _targetPitch = pitch;
-        _startZoom = view.orthographicSize;
-        _targetZoom = _startZoom;
+        _baseZoom = view.orthographicSize;
     }
 
     private void OnEnable()
@@ -77,7 +79,10 @@ public sealed class CameraRig : MonoBehaviour
         focusAction.Disable();
     }
 
-    private void Start()
+    private void Start() => Frame();
+
+    //섬 전체가 보이게 맞춘다
+    public void Frame()
     {
         Vector2 min = island.Area.max;
         Vector2 max = island.Area.min;
@@ -91,6 +96,8 @@ public sealed class CameraRig : MonoBehaviour
         Vector2 center = (min + max) * 0.5f;
         _center = new Vector3(center.x, transform.position.y, center.y);
         _radius = Mathf.Max(max.x - min.x, max.y - min.y) * 0.5f;
+        _startZoom = _baseZoom * Mathf.Max(1f, _radius / framedRadius);
+        _targetZoom = _startZoom;
     }
 
     private void Update()

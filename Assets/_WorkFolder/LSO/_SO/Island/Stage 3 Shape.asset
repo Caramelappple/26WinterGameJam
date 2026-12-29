@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51c204fedd7d99b4bb94d1a87cfff834, type: 3}
+  m_Name: Stage 3 Shape
+  m_EditorClassIdentifier: Assembly-CSharp::IslandShapeSO
+  <Seed>k__BackingField: 0
+  <Radius>k__BackingField: 11.3
+  <Lobes>k__BackingField: 5
+  <Roughness>k__BackingField: 2.2
+  <BeachWidth>k__BackingField: {x: 0.1, y: 0.8}
+  <HillRatio>k__BackingField: 0.5
+  <PlateauRatio>k__BackingField: 0.22
+  <Mountains>k__BackingField: {x: 4, y: 5}
+  <MountainRadius>k__BackingField: {x: 1.7, y: 2.7}
+  <MountainHeight>k__BackingField: {x: 1.6, y: 3}
+  <Boulders>k__BackingField: 10

@@ -51,7 +51,7 @@ public sealed class RaidArrow : MonoBehaviour
 
     private void Refresh()
     {
-        bool isReady = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
+        bool isReady = raidSystem.IsReady;
 
         for (int i = 0; i < _pivots.Length; i++)
         {

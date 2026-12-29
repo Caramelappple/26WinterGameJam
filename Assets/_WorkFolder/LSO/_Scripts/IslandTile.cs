@@ -24,4 +24,6 @@ public sealed class IslandTile
     public void ClearBuilding() => Building = null;
 
     public void Reserve() => IsReserved = true;
+
+    public void Release() => IsReserved = false;
 }

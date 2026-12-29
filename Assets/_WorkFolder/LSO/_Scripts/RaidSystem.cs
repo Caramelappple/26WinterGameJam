@@ -15,20 +15,22 @@ public sealed class RaidSystem : MonoBehaviour
     private const float MinMissRadius = 1.2f;
     private const float MaxMissRadius = 2.2f;
     private const float SpreadJitter = 4f;
+    private const float StageClearTime = 2.5f;
 
     [Header("연결")]
     [SerializeField] private Island island;
     [SerializeField] private BuildSystem buildSystem;
     [SerializeField] private Economy economy;
     [SerializeField] private Lighthouse lighthouse;
+    [SerializeField] private StageSystem stageSystem;
 
     [Header("습격")]
-    [SerializeField] private RaidSO[] raids;
     [SerializeField] private PoolItemSO cannonball;
 
     [Header("채널")]
     [SerializeField] private IntEventChannelSO clearChannel;
     [SerializeField] private IntEventChannelSO failChannel;
+    [SerializeField] private StringEventChannelSO toastChannel;
 
     private readonly List<Ship> _ships = new();
     private readonly List<Shot> _incoming = new();
@@ -45,8 +47,10 @@ public sealed class RaidSystem : MonoBehaviour
     public bool IsBattle { get; private set; }
     public bool IsWon { get; private set; }
     public bool IsLost { get; private set; }
-    public RaidSO NextRaid => raids[_index];
-    public int WaveCount => raids.Length;
+    public bool IsStageCleared { get; private set; }
+    public bool IsReady => !IsBattle && !IsWon && !IsLost && !IsStageCleared;
+    public RaidSO NextRaid => stageSystem.Current.Raids[_index];
+    public int WaveCount => stageSystem.Current.Raids.Length;
     public IReadOnlyList<RaidDirection> NextDirections => _directions;
 
     private void Awake() => Plan();
@@ -59,7 +63,7 @@ public sealed class RaidSystem : MonoBehaviour
 
     public void StartRaid()
     {
-        if (IsBattle || IsWon || IsLost) return;
+        if (!IsReady) return;
 
         IsBattle = true;
         buildSystem.IsLocked = true;
@@ -82,7 +86,7 @@ public sealed class RaidSystem : MonoBehaviour
 
         await UniTask.WaitUntil(IsCleared, cancellationToken: token);
         // 결과 창이 뜨기 전에 마지막 배가 다 가라앉는 것까지 보여 준다
-        if (_index == WaveCount - 1)
+        if (_index == WaveCount - 1 && !stageSystem.HasNext)
             await UniTask.WaitUntil(() => _ships.TrueForAll(ship => !ship.gameObject.activeSelf), cancellationToken: token);
 
         Complete();
@@ -236,12 +240,17 @@ public sealed class RaidSystem : MonoBehaviour
     {
         EndBattle();
 
-        if (_index < raids.Length - 1)
+        if (_index < WaveCount - 1)
         {
             _index++;
             Plan();
             buildSystem.IsLocked = false;
             economy.CompleteRaid();
+        }
+        else if (stageSystem.HasNext)
+        {
+            IsStageCleared = true;
+            MoveStage().Forget();
         }
         else
         {
@@ -249,6 +258,23 @@ public sealed class RaidSystem : MonoBehaviour
             clearChannel.Raise(Mathf.CeilToInt(lighthouse.Health.CurrentHealth));
         }
 
+        OnChanged?.Invoke();
+    }
+
+    //결과를 볼 시간을 준 뒤 섬을 넓히고 다음 스테이지를 시작한다
+    private async UniTaskVoid MoveStage()
+    {
+        toastChannel.Raise($"STAGE {stageSystem.Number} CLEAR");
+        await UniTask.Delay(TimeSpan.FromSeconds(StageClearTime), cancellationToken: destroyCancellationToken);
+        RemoveShips();
+        _index = 0;
+        await stageSystem.Expand();
+
+        Plan();
+        lighthouse.Health.CurrentHealth = lighthouse.Health.MaxHealth;
+        IsStageCleared = false;
+        buildSystem.IsLocked = false;
+        economy.StartStage();
         OnChanged?.Invoke();
     }
 

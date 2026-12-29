@@ -41,6 +41,8 @@ public sealed class Island : MonoBehaviour
 
     public bool TryGetTile(Vector3 position, out IslandTile tile) => TryGetTile(GetCell(position), out tile);
 
+    public bool IsLand(Vector3 position) => GetHeight(position) > WaterHeight;
+
     private Vector2Int GetCell(Vector3 position) => (Vector2Int)_grid.WorldToCell(position);
 
     private void CreateTiles()

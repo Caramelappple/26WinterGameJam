@@ -22,7 +22,8 @@ MonoBehaviour:
   <MoveSpeed>k__BackingField: 2
   <SpawnDistance>k__BackingField: 6
   <AnchorDistance>k__BackingField: 1
-  <AngleSpread>k__BackingField: 25
+  <HalfSize>k__BackingField: {x: 0.35, y: 0.85}
+  <AngleSpread>k__BackingField: 40
   <FireLead>k__BackingField: 0
   <MinFirstDelay>k__BackingField: 0.2
   <MaxFirstDelay>k__BackingField: 1.5

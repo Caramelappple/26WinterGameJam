@@ -10,6 +10,8 @@ using Random = UnityEngine.Random;
 public sealed class RaidSystem : MonoBehaviour
 {
     private const float LaneWidth = 0.75f;
+    private const float ShoreReach = 1.2f;
+    private const float ShoreStep = 0.1f;
     private const float MinMissRadius = 1.2f;
     private const float MaxMissRadius = 2.2f;
     private const float SpreadJitter = 4f;
@@ -124,7 +126,7 @@ public sealed class RaidSystem : MonoBehaviour
     {
         float angle = (int)_lineup[index] * 90f + GetSpread(data, index);
         Vector3 direction = GetHeading(angle);
-        Vector3 anchor = GetAnchor(direction, data.AnchorDistance);
+        Vector3 anchor = GetAnchor(direction, data);
         Ship ship = Instantiate(data.Prefab, anchor + direction * data.SpawnDistance, Quaternion.identity, transform);
         ship.Sail(data, anchor);
         ship.OnFired += HandleFired;
@@ -151,16 +153,37 @@ public sealed class RaidSystem : MonoBehaviour
 
     public static Vector3 GetHeading(float angle) => Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
 
-    public Vector3 GetAnchor(Vector3 direction, float distance)
+    // 뱃머리와 옆면이 땅에 닿으면 닿지 않을 때까지 더 먼 바다에 세운다
+    public Vector3 GetAnchor(Vector3 direction, ShipSO data)
     {
         Vector3 origin = lighthouse.transform.position;
         origin.y = island.WaterHeight;
 
-        return origin + direction * (GetCoastDistance(direction) + distance);
+        float distance = GetCoastDistance(direction, LaneWidth) + data.AnchorDistance;
+        float shore = GetShoreDistance(origin, direction, data.HalfSize.x) + data.HalfSize.y;
+        return origin + direction * Mathf.Max(distance, shore);
+    }
+
+    // 배가 지나는 폭 안에서 물 위로 나온 가장 먼 땅끝까지의 거리. 먼 바다에서 안쪽으로 훑는다
+    private float GetShoreDistance(Vector3 origin, Vector3 direction, float halfWidth)
+    {
+        Vector3 side = Vector3.Cross(Vector3.up, direction);
+        float distance = GetCoastDistance(direction, halfWidth + ShoreReach) + ShoreReach;
+
+        for (; distance > 0f; distance -= ShoreStep)
+        {
+            for (float offset = -halfWidth; offset <= halfWidth + ShoreStep; offset += ShoreStep)
+            {
+                if (island.IsLand(origin + direction * distance + side * Mathf.Min(offset, halfWidth)))
+                    return distance + ShoreStep;
+            }
+        }
+
+        return 0f;
     }
 
     // 진입선 위에서 등대로부터 가장 먼 땅까지의 거리
-    private float GetCoastDistance(Vector3 direction)
+    private float GetCoastDistance(Vector3 direction, float laneWidth)
     {
         float farthest = 0f;
         foreach (IslandTile tile in island.Tiles)
@@ -169,7 +192,7 @@ public sealed class RaidSystem : MonoBehaviour
             offset.y = 0f;
 
             float along = Vector3.Dot(offset, direction);
-            if (along > farthest && (offset - direction * along).magnitude <= LaneWidth)
+            if (along > farthest && (offset - direction * along).magnitude <= laneWidth)
                 farthest = along;
         }
 

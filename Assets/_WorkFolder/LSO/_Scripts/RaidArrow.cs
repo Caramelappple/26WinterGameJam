@@ -60,7 +60,7 @@ public sealed class RaidArrow : MonoBehaviour
             if (!isShown) continue;
 
             Vector3 direction = RaidSystem.GetHeading((int)raidSystem.NextDirections[i] * 90f);
-            Vector3 position = raidSystem.GetAnchor(direction, raidSystem.NextRaid.Ship.AnchorDistance)
+            Vector3 position = raidSystem.GetAnchor(direction, raidSystem.NextRaid.Ship)
                 + direction * offset + Vector3.up * height;
             _pivots[i].SetPositionAndRotation(position, Quaternion.LookRotation(direction));
         }

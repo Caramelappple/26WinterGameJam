@@ -15,7 +15,6 @@ public sealed class Lighthouse : MonoBehaviour
     [SerializeField, Min(0)] private int repairCostPerStage = 6;
     [SerializeField] private float repairAmount = 6f;
     [SerializeField, Min(0.1f)] private float battleCooldown = 5f;
-    [SerializeField, Min(0f)] private float cooldownPerStage = 1f;
 
     [Header("공격")]
     [SerializeField] private BuildingSO source;
@@ -29,7 +28,7 @@ public sealed class Lighthouse : MonoBehaviour
     public BuildingStats Stats => new(0, source.Range, source.Damage, source.Delay, 0f);
     public int RepairCost => repairCost + (raidSystem.StageNumber - 1) * repairCostPerStage;
     public float RepairAmount => repairAmount;
-    public float RepairCooldown => battleCooldown + (raidSystem.StageNumber - 1) * cooldownPerStage;
+    public float RepairCooldown => battleCooldown;
     // 0에서 시작해 1이 되면 다시 수리할 수 있다
     public float CooldownProgress => Mathf.Clamp01(1f - (_readyTime - Time.time) / RepairCooldown);
     public bool CanRepair => CooldownProgress >= 1f && Health.CurrentHealth < Health.MaxHealth && economy.Coins >= RepairCost;

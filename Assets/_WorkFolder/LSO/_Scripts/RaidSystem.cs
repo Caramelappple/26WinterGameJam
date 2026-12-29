@@ -411,7 +411,6 @@ public sealed class RaidSystem : MonoBehaviour
         else if (stageSystem.HasNext)
         {
             IsStageCleared = true;
-            Sfx.Play(SfxId.Victory);
             MoveStage().Forget();
         }
         else

@@ -87,7 +87,6 @@ public sealed class Economy : MonoBehaviour
     public void StartStage()
     {
         Day = 1;
-        if (NextIncome > 0) Sfx.Play(SfxId.Income);
         Earn(NextIncome);
     }
 

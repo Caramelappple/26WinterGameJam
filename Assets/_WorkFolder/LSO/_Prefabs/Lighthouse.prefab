@@ -5636,7 +5636,6 @@ MonoBehaviour:
   repairCostPerStage: 6
   repairAmount: 6
   battleCooldown: 5
-  cooldownPerStage: 1
   source: {fileID: 11400000, guid: aad55e3d728000e28c90ed534ed57aea, type: 2}
   turret: {fileID: 4718203365920174863}
   <Health>k__BackingField: {fileID: 5131592242565673231}

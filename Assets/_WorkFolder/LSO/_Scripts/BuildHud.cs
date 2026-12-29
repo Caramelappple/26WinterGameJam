@@ -7,7 +7,6 @@ using UnityEngine.UI;
 
 public sealed class BuildHud : MonoBehaviour
 {
-    private const int WavesPerBar = 5;
     private const int SlotsPerPage = 5;
     private const float RingTime = 0.4f;
     private const float ArrowShift = 6f;
@@ -28,7 +27,6 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private TMP_Text coinLabel;
     [SerializeField] private TMP_Text incomeLabel;
     [SerializeField] private TMP_Text waveLabel;
-    [SerializeField] private Transform waveBar;
 
     [Header("정보창")]
     [SerializeField] private GameObject infoPanel;
@@ -50,7 +48,6 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private Image healthRing;
 
     private readonly List<SynergyLink> _added = new();
-    private readonly List<GameObject> _waveMarks = new();
     private readonly List<BuildingButton> _buttons = new();
     private readonly StringBuilder _text = new();
 
@@ -63,22 +60,8 @@ public sealed class BuildHud : MonoBehaviour
     private void Awake()
     {
         _arrowGraphic = dayArrows.GetComponent<Graphic>();
-        CreateWaveMarks();
         CreateButtons();
         ShowPage(0);
-    }
-
-    private void CreateWaveMarks()
-    {
-        Transform row = waveBar.parent;
-        for (int i = WavesPerBar; i < raidSystem.WaveCount; i += WavesPerBar)
-            Instantiate(waveBar, row);
-
-        foreach (Transform bar in row)
-        {
-            foreach (Transform mark in bar)
-                _waveMarks.Add(mark.gameObject);
-        }
     }
 
     private void CreateButtons()
@@ -193,9 +176,6 @@ public sealed class BuildHud : MonoBehaviour
         coinLabel.text = economy.Coins.ToString();
         incomeLabel.text = $"+{economy.NextIncome}";
         waveLabel.text = $"WAVE  {economy.Day} / {raidSystem.WaveCount}";
-
-        for (int i = 0; i < _waveMarks.Count; i++)
-            _waveMarks[i].SetActive(i < economy.Day);
     }
 
     private void RefreshRaid()

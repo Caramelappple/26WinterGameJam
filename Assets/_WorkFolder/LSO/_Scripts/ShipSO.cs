@@ -24,7 +24,7 @@ public sealed class ShipSO : ScriptableObject
     [field: SerializeField] public float AnchorDistance { get; private set; } = 1f;
     [field: Tooltip("배 중심에서 옆(x)과 뱃머리(y)까지의 거리. 이만큼 땅과 떨어져 멈춘다")]
     [field: SerializeField] public Vector2 HalfSize { get; private set; } = new(0.3f, 0.6f);
-    [field: Tooltip("진입 방향에서 좌우로 벌어지는 각도")]
+    [field: Tooltip("진입 방향에서 좌우로 벌어지는 최대 각도")]
     [field: SerializeField] public float AngleSpread { get; private set; } = 25f;
 
     [field: Header("공격")]

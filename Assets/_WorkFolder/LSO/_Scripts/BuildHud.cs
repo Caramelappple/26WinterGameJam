@@ -12,6 +12,7 @@ public sealed class BuildHud : MonoBehaviour
     private const float RingTime = 0.4f;
     private const float ArrowShift = 6f;
     private const float ArrowTime = 0.5f;
+    private const string EffectColor = "#4FE3E6";
 
     [Header("연결")]
     [SerializeField] private Economy economy;
@@ -36,8 +37,8 @@ public sealed class BuildHud : MonoBehaviour
 
     [Header("정보창")]
     [SerializeField] private GameObject infoPanel;
+    [SerializeField] private Image infoIcon;
     [SerializeField] private TMP_Text infoLabel;
-    [SerializeField] private TMP_Text networkLabel;
 
     [Header("습격")]
     [SerializeField] private RaidSystem raidSystem;
@@ -196,7 +197,6 @@ public sealed class BuildHud : MonoBehaviour
         RefreshEconomy();
         RefreshRaid();
         RefreshLighthouse();
-        RefreshNetwork();
         RefreshInfo();
     }
 
@@ -274,35 +274,16 @@ public sealed class BuildHud : MonoBehaviour
         repairLabel.text = isDamaged ? $"수리 {lighthouse.RepairCost} 코인 (+{lighthouse.RepairAmount:0})" : "";
     }
 
-    private void RefreshNetwork()
-    {
-        _text.Clear();
-        _text.Append($"시너지 네트워크 {economy.Links.Count}");
-
-        foreach (SynergySO synergy in economy.Synergies)
-        {
-            int count = 0;
-            foreach (SynergyLink link in economy.Links)
-            {
-                if (link.Synergy == synergy)
-                    count++;
-            }
-
-            string color = ColorUtility.ToHtmlStringRGB(synergy.Color);
-            _text.Append($"\n<color=#{color}>●</color> {synergy.Title}  {count}");
-        }
-
-        networkLabel.text = _text.ToString();
-    }
-
     // 지어진 건물, 배치 미리보기, 선택한 건물 순으로 보여준다
     private void RefreshInfo()
     {
         Building hoveredBuilding = _hovered?.Building;
-        bool showInfo = hoveredBuilding || _selected;
-        infoPanel.SetActive(showInfo);
-        if (!showInfo) return;
+        BuildingSO source = hoveredBuilding ? hoveredBuilding.Source : _selected;
+        infoPanel.SetActive(source);
+        if (!source) return;
 
+        infoIcon.sprite = source.Icon;
+        infoIcon.enabled = source.Icon;
         _text.Clear();
 
         if (hoveredBuilding)
@@ -310,16 +291,29 @@ public sealed class BuildHud : MonoBehaviour
         else if (_hovered is not null)
             WritePreview();
         else
-            _text.Append($"{_selected.BuildingName}\n건설비 {_selected.Cost}\n{_selected.Description}\n\n빈 칸에 올리면 예상 효과가 보입니다");
+            WriteSelected();
 
         infoLabel.text = _text.ToString();
+    }
+
+    private void WriteSelected()
+    {
+        _text.Append($"{_selected.BuildingName}\n");
+        WriteStats(_selected, new BuildingStats(_selected.Income, _selected.Range, _selected.Damage, _selected.Delay, 0f));
+        WriteDescription(_selected);
     }
 
     private void WriteBuilding(Building building)
     {
         _text.Append($"{building.Source.BuildingName} · {building.Tile.Terrain.TerrainName}\n");
         WriteStats(building.Source, economy.GetStats(building));
-        _text.Append($"\n\n{building.Source.Description}");
+        WriteDescription(building.Source);
+    }
+
+    private void WriteDescription(BuildingSO source)
+    {
+        if (!string.IsNullOrEmpty(source.Description))
+            _text.Append($"\n<color={EffectColor}>{source.Description}</color>");
     }
 
     private void WritePreview()
@@ -334,19 +328,22 @@ public sealed class BuildHud : MonoBehaviour
         }
 
         BuildingStats stats = economy.Preview(_selected, _hovered, _added, out int gain);
-        _text.Append($"하루 수입 +{gain}\n");
+        _text.Append($"하루 수입 +{gain}");
 
         foreach (SynergyLink link in _added)
         {
             string color = ColorUtility.ToHtmlStringRGB(link.Synergy.Color);
-            _text.Append($"<color=#{color}>{link.Synergy.Title}: {link.Synergy.Label}</color>\n");
+            _text.Append($"\n<color=#{color}>{link.Synergy.Title}: {link.Synergy.Label}</color>");
+        }
+
+        if (_selected.IsAttacker)
+        {
+            _text.Append('\n');
+            WriteStats(_selected, stats);
         }
 
         if (_added.Count == 0)
-            _text.Append("추가 시너지 없음\n");
-
-        if (_selected.Range > 0f)
-            WriteStats(_selected, stats);
+            WriteDescription(_selected);
     }
 
     private void WriteStats(BuildingSO source, BuildingStats stats)

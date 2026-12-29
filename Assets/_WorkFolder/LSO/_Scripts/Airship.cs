@@ -11,12 +11,10 @@ public sealed class Airship : Enemy
     private const float ShadowAlpha = 0.4f;
     private const float SwellSize = 1.2f;
     private const float SwellTime = 0.4f;
-    private const float BlastTime = 0.25f;
 
     [Header("연결")]
     [SerializeField] private Transform model;
     [SerializeField] private Transform propeller;
-    [SerializeField] private Transform blast;
     [SerializeField] private SpriteRenderer shadow;
 
     [Header("프로펠러")]
@@ -24,7 +22,7 @@ public sealed class Airship : Enemy
     [SerializeField] private float propellerSpeed = 540f;
 
     [Header("폭발")]
-    [SerializeField] private float blastSize = 3f;
+    [SerializeField] private ParticleSystem explosion;
 
     private Island _island;
     private Vector3 _stop;
@@ -51,7 +49,6 @@ public sealed class Airship : Enemy
 
         Health.SetMaxHealth(source.Health);
         Health.Revive();
-        blast.localScale = Vector3.zero;
         model.DOScale(0f, AppearTime).From().SetEase(Ease.OutQuad).SetLink(gameObject);
         PlaceShadow();
     }
@@ -65,6 +62,8 @@ public sealed class Airship : Enemy
         if (transform.position != _stop) return;
 
         _isArrived = true;
+        // 자폭은 맞은 게 아니라서 피격 연출을 끈다
+        GetComponent<HitFeedback>().enabled = false;
         Health.TakeDamage(Health.CurrentHealth);
     }
 
@@ -83,8 +82,6 @@ public sealed class Airship : Enemy
             .Append(model.DOScale(SwellSize, SwellTime).SetEase(Ease.InBack))
             .Join(model.DOShakeRotation(SwellTime, 8f, 30))
             .AppendCallback(Release)
-            .Append(blast.DOScale(blastSize, BlastTime).SetEase(Ease.OutQuad))
-            .Append(blast.DOScale(0f, BlastTime))
             .SetLink(gameObject)
             .OnComplete(() => gameObject.SetActive(false));
     }
@@ -93,6 +90,8 @@ public sealed class Airship : Enemy
     {
         model.gameObject.SetActive(false);
         shadow.enabled = false;
+        // 비행선이 먼저 꺼지므로 이펙트는 자식으로 두지 않는다
+        Instantiate(explosion, transform.position, Quaternion.identity, transform.parent);
         OnBurst?.Invoke(this);
         _isReleased = true;
     }

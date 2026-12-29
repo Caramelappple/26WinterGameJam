@@ -10,6 +10,8 @@ namespace UI
 {
     public sealed class TitleScreen : MonoBehaviour
     {
+        private const float EmptySaveAlpha = 0.35f;
+
         [Header("씬")]
         [SerializeField] private StringEventChannelSO loadChannel;
         [SerializeField] private string gameScene;
@@ -18,8 +20,11 @@ namespace UI
         [SerializeField] private UIManager manager;
         [SerializeField] private UIPanel settingsPanel;
         [SerializeField] private UIPanel creditsPanel;
+        [SerializeField] private ConfirmPopup confirmPopup;
 
         [Header("버튼")]
+        [SerializeField] private Button continueButton;
+        [SerializeField] private CanvasGroup continueGroup;
         [SerializeField] private Button startButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button creditsButton;
@@ -27,6 +32,7 @@ namespace UI
 
         private void OnEnable()
         {
+            continueButton.onClick.AddListener(HandleContinue);
             startButton.onClick.AddListener(HandleStart);
             settingsButton.onClick.AddListener(HandleSettings);
             creditsButton.onClick.AddListener(HandleCredits);
@@ -37,6 +43,7 @@ namespace UI
 
         private void OnDisable()
         {
+            continueButton.onClick.RemoveListener(HandleContinue);
             startButton.onClick.RemoveListener(HandleStart);
             settingsButton.onClick.RemoveListener(HandleSettings);
             creditsButton.onClick.RemoveListener(HandleCredits);
@@ -50,10 +57,33 @@ namespace UI
             if (Application.platform == RuntimePlatform.WebGLPlayer)
                 quitButton.gameObject.SetActive(false);
 
-            EventSystem.current.SetSelectedGameObject(startButton.gameObject);
+            bool hasSave = SaveStorage.Exists;
+            continueButton.interactable = hasSave;
+            //버튼 색 전환은 글자와 아이콘을 못 바꿔서 통째로 흐리게 한다
+            continueGroup.alpha = hasSave ? 1f : EmptySaveAlpha;
+            Button first = hasSave ? continueButton : startButton;
+            EventSystem.current.SetSelectedGameObject(first.gameObject);
         }
 
-        private void HandleStart() => loadChannel.Raise(gameScene);
+        private void HandleContinue() => loadChannel.Raise(gameScene);
+
+        private void HandleStart()
+        {
+            if (!SaveStorage.Exists)
+            {
+                StartNew();
+                return;
+            }
+
+            SetButtons(false);
+            confirmPopup.Show("저장을 지울까요?", StartNew, HandlePanelClosed);
+        }
+
+        private void StartNew()
+        {
+            SaveStorage.Delete();
+            loadChannel.Raise(gameScene);
+        }
 
         private void HandleSettings() => OpenPanel(settingsPanel);
 
@@ -78,6 +108,7 @@ namespace UI
 
         private void SetButtons(bool interactable)
         {
+            continueButton.interactable = interactable && SaveStorage.Exists;
             startButton.interactable = interactable;
             settingsButton.interactable = interactable;
             creditsButton.interactable = interactable;

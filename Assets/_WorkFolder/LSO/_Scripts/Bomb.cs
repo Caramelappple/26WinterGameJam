@@ -5,23 +5,20 @@ using UnityEngine;
 public sealed class Bomb : MonoBehaviour
 {
     [SerializeField] private GameObject model;
-    [SerializeField] private Transform blast;
+    [SerializeField] private ParticleSystem explosion;
     [SerializeField] private float fallTime = 0.5f;
-    [SerializeField] private float blastSize = 1.4f;
-    [SerializeField] private float blastTime = 0.2f;
 
     public void Drop(Vector3 landing, Action onLanded)
     {
-        blast.localScale = Vector3.zero;
         DOTween.Sequence()
             .Append(transform.DOMove(landing, fallTime).SetEase(Ease.InQuad))
             .AppendCallback(() =>
             {
                 model.SetActive(false);
+                // 폭탄은 바로 사라지므로 이펙트는 자식으로 두지 않는다
+                Instantiate(explosion, landing, Quaternion.identity, transform.parent);
                 onLanded();
             })
-            .Append(blast.DOScale(blastSize, blastTime).SetEase(Ease.OutQuad))
-            .Append(blast.DOScale(0f, blastTime))
             .SetLink(gameObject)
             .OnComplete(() => Destroy(gameObject));
     }

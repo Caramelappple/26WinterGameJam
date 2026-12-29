@@ -10,6 +10,8 @@ public sealed class BuildHud : MonoBehaviour
 {
     private const int SlotsPerPage = 5;
     private const float RingTime = 0.4f;
+    private const float HurtPunch = 0.35f;
+    private const float HurtTime = 0.3f;
     private const float ArrowShift = 6f;
     private const float ArrowTime = 0.5f;
     private const float HiddenIconAlpha = 0.35f;
@@ -51,6 +53,7 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private Button dayButton;
     [SerializeField] private TMP_Text dayLabel;
     [SerializeField] private RectTransform dayArrows;
+    [SerializeField] private StageClearBanner clearBanner;
 
     [Header("등대")]
     [SerializeField] private Lighthouse lighthouse;
@@ -58,6 +61,7 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private TMP_Text healthLabel;
     [SerializeField] private TMP_Text repairLabel;
     [SerializeField] private Image healthRing;
+    [SerializeField] private Color hurtColor = new(1f, 0.25f, 0.2f);
     [SerializeField] private Image cooldownRing;
 
     private readonly List<SynergyLink> _added = new();
@@ -121,7 +125,9 @@ public sealed class BuildHud : MonoBehaviour
         hudToggleButton.onClick.AddListener(ToggleHud);
         lineToggleButton.onClick.AddListener(ToggleLines);
         raidSystem.OnChanged += Refresh;
+        raidSystem.OnStageCleared += clearBanner.Show;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
+        lighthouse.Health.OnDamaged += HandleDamaged;
 
         foreach (BuildingButton button in _buttons)
             button.OnClicked += controller.ToggleSelection;
@@ -141,7 +147,9 @@ public sealed class BuildHud : MonoBehaviour
         hudToggleButton.onClick.RemoveListener(ToggleHud);
         lineToggleButton.onClick.RemoveListener(ToggleLines);
         raidSystem.OnChanged -= Refresh;
+        raidSystem.OnStageCleared -= clearBanner.Show;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
+        lighthouse.Health.OnDamaged -= HandleDamaged;
 
         foreach (BuildingButton button in _buttons)
             button.OnClicked -= controller.ToggleSelection;
@@ -228,6 +236,15 @@ public sealed class BuildHud : MonoBehaviour
     }
 
     private void HandleHealthChanged(float before, float current, float max) => RefreshLighthouse();
+
+    //체력 숫자가 붉게 튄다
+    private void HandleDamaged(float damage)
+    {
+        healthLabel.transform.DOKill(true);
+        healthLabel.transform.DOPunchScale(Vector3.one * HurtPunch, HurtTime).SetLink(gameObject);
+        healthLabel.DOKill(true);
+        healthLabel.DOColor(hurtColor, HurtTime * 0.5f).SetLoops(2, LoopType.Yoyo).SetLink(gameObject);
+    }
 
     private void RefreshEconomy()
     {

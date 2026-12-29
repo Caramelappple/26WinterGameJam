@@ -8,9 +8,29 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1320747033169340197, guid: 6f7613100868d66429f541b3546a847d, type: 3}
+      propertyPath: squash
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 1320747033169340197, guid: 6f7613100868d66429f541b3546a847d, type: 3}
+      propertyPath: sparkCount
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1320747033169340197, guid: 6f7613100868d66429f541b3546a847d, type: 3}
+      propertyPath: popupHeight
+      value: 1.1
+      objectReference: {fileID: 0}
     - target: {fileID: 1409712006671045801, guid: 6f7613100868d66429f541b3546a847d, type: 3}
       propertyPath: m_Name
       value: Small Balloon
+      objectReference: {fileID: 0}
+    - target: {fileID: 1625145761367100962, guid: 6f7613100868d66429f541b3546a847d, type: 3}
+      propertyPath: ShapeModule.radius.value
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5259505456342769389, guid: 6f7613100868d66429f541b3546a847d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.55
       objectReference: {fileID: 0}
     - target: {fileID: 7627906692566370844, guid: 6f7613100868d66429f541b3546a847d, type: 3}
       propertyPath: m_LocalScale.x

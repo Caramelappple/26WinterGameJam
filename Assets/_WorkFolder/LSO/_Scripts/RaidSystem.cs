@@ -55,6 +55,7 @@ public sealed class RaidSystem : MonoBehaviour
     private int _clearedWaves;
 
     public event Action OnChanged;
+    public event Action<int> OnStageCleared;
 
     public bool IsBattle { get; private set; }
     public bool IsWon { get; private set; }
@@ -96,6 +97,28 @@ public sealed class RaidSystem : MonoBehaviour
         _cancel?.Dispose();
         _cancel = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
         RunRaid(NextRaid, _cancel.Token).Forget();
+        OnChanged?.Invoke();
+    }
+
+    public void Write(SaveData data)
+    {
+        data.Wave = _index;
+        data.ClearedWaves = _clearedWaves;
+        data.Lineup.AddRange(_lineup);
+        data.Directions.AddRange(_directions);
+        data.BalloonDirection = BalloonDirection;
+    }
+
+    //방향까지 되돌려야 다시 켜서 습격 방향을 바꿀 수 없다
+    public void Restore(SaveData data)
+    {
+        _index = data.Wave;
+        _clearedWaves = data.ClearedWaves;
+        _lineup.Clear();
+        _lineup.AddRange(data.Lineup);
+        _directions.Clear();
+        _directions.AddRange(data.Directions);
+        BalloonDirection = data.BalloonDirection;
         OnChanged?.Invoke();
     }
 
@@ -408,7 +431,7 @@ public sealed class RaidSystem : MonoBehaviour
     //결과를 볼 시간을 준 뒤 섬을 넓히고 다음 스테이지를 시작한다
     private async UniTaskVoid MoveStage()
     {
-        toastChannel.Raise($"STAGE {stageSystem.Number} CLEAR");
+        OnStageCleared?.Invoke(stageSystem.Number);
         await UniTask.Delay(TimeSpan.FromSeconds(StageClearTime), cancellationToken: destroyCancellationToken);
         await EnterNextStage();
     }

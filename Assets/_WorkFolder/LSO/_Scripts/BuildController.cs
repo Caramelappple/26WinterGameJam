@@ -215,6 +215,10 @@ public sealed class BuildController : MonoBehaviour
         foreach (Collider body in _preview.GetComponentsInChildren<Collider>())
             body.enabled = false;
 
+        //미리보기에서는 연기 끄기
+        foreach (ParticleSystem smoke in _preview.GetComponentsInChildren<ParticleSystem>())
+            smoke.gameObject.SetActive(false);
+
         foreach (Renderer part in _preview.GetComponentsInChildren<Renderer>())
             ApplyGhost(part);
 

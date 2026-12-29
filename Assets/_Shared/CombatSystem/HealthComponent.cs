@@ -11,6 +11,8 @@ namespace CombatSystem
         public delegate void HealthChange(float before, float current, float max);
         public event HealthChange OnHealthChanged;
         public event System.Action OnDead;
+        //TakeDamage로 맞았을 때만. 회복이나 저장 불러오기와 구분한다
+        public event System.Action<float> OnDamaged;
 
         [field: SerializeField] public bool CanIStateGetDamaged { private get; set; } = true;
 
@@ -61,6 +63,7 @@ namespace CombatSystem
                 return;
 
             CurrentHealth -= damage;
+            OnDamaged?.Invoke(damage);
             if(CurrentHealth <= 0)
                 OnDead?.Invoke();
         }

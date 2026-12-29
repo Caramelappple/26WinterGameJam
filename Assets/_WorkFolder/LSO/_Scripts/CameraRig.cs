@@ -104,7 +104,10 @@ public sealed class CameraRig : MonoBehaviour
         _targetZoom = _startZoom;
     }
 
-    public void Shake() => _shake = ShakeStrength;
+    public void Shake() => Shake(ShakeStrength);
+
+    //약한 흔들림이 진행 중인 센 흔들림을 덮지 않는다
+    public void Shake(float strength) => _shake = Mathf.Max(_shake, strength);
 
     //그 자리에서 화면에 안 보이게 되는 높이
     public float GetHiddenHeight(Vector3 position)
@@ -186,7 +189,8 @@ public sealed class CameraRig : MonoBehaviour
         _pitch = Mathf.Lerp(_pitch, _targetPitch, ratio);
         Quaternion tilt = Quaternion.Euler(_pitch, 0f, 0f);
         _shake = Mathf.MoveTowards(_shake, 0f, ShakeStrength / ShakeTime * Time.deltaTime);
-        Vector3 offset = Random.insideUnitCircle * _shake;
+        //일시정지 중에는 흔들림이 줄지 않아서 그대로 두면 계속 떨린다
+        Vector3 offset = Time.deltaTime > 0f ? Random.insideUnitCircle * _shake : Vector2.zero;
         view.transform.SetLocalPositionAndRotation(tilt * (Vector3.back * distance + offset), tilt);
         view.orthographicSize = Mathf.Lerp(view.orthographicSize, _targetZoom, ratio);
     }

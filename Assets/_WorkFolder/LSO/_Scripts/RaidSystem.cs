@@ -81,6 +81,10 @@ public sealed class RaidSystem : MonoBehaviour
         }
 
         await UniTask.WaitUntil(IsCleared, cancellationToken: token);
+        // 결과 창이 뜨기 전에 마지막 배가 다 가라앉는 것까지 보여 준다
+        if (_index == WaveCount - 1)
+            await UniTask.WaitUntil(() => _ships.TrueForAll(ship => !ship.gameObject.activeSelf), cancellationToken: token);
+
         Complete();
     }
 

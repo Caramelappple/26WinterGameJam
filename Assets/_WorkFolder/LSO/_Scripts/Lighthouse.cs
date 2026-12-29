@@ -46,10 +46,10 @@ public sealed class Lighthouse : MonoBehaviour
         transform.position = new Vector3(tile.Position.x, transform.position.y, tile.Position.z);
     }
 
-    public Turret Arm(IReadOnlyList<Ship> ships)
+    public Turret Arm(IReadOnlyList<Enemy> enemies)
     {
         BuildingStats stats = new(0, source.Range, source.Damage, source.Delay, 0f);
-        turret.Arm(source, stats, ships, transform.position);
+        turret.Arm(source, stats, enemies, transform.position);
         return turret;
     }
 

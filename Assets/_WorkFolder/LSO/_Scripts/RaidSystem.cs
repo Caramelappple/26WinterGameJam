@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using DevLib.EventChannel;
+using DevLib.InputSO;
 using Systems;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -20,6 +21,7 @@ public sealed class RaidSystem : MonoBehaviour
     private const int SynergyScoreWeight = 25;
     private const int GoldScoreWeight = 1;
     private const float StageClearTime = 2.5f;
+    private const float HoverRadius = 0.6f;
 
     [Header("연결")]
     [SerializeField] private Island island;
@@ -27,6 +29,8 @@ public sealed class RaidSystem : MonoBehaviour
     [SerializeField] private Economy economy;
     [SerializeField] private Lighthouse lighthouse;
     [SerializeField] private StageSystem stageSystem;
+    [SerializeField] private CameraRig cameraRig;
+    [SerializeField] private UIInputSO input;
 
     [Header("습격")]
     [SerializeField] private PoolItemSO cannonball;
@@ -36,7 +40,7 @@ public sealed class RaidSystem : MonoBehaviour
     [SerializeField] private IntEventChannelSO failChannel;
     [SerializeField] private StringEventChannelSO toastChannel;
 
-    private readonly List<Ship> _ships = new();
+    private readonly List<Enemy> _enemies = new();
     private readonly List<Shot> _incoming = new();
     private readonly List<Turret> _turrets = new();
     // 다음 습격에서 배가 나오는 순서대로의 방향
@@ -58,12 +62,23 @@ public sealed class RaidSystem : MonoBehaviour
     public RaidSO NextRaid => stageSystem.Current.Raids[_index];
     public int WaveCount => stageSystem.Current.Raids.Length;
     public IReadOnlyList<RaidDirection> NextDirections => _directions;
+    public RaidDirection BalloonDirection { get; private set; }
 
     private void Awake() => Plan();
 
-    private void OnEnable() => lighthouse.Health.OnDead += HandleLost;
+    private void OnEnable()
+    {
+        lighthouse.Health.OnDead += HandleLost;
+        //에디터에서만 쓰는 개발용 키
+        if (Application.isEditor)
+            input.OnKeyPressSkipStage += SkipStage;
+    }
 
-    private void OnDisable() => lighthouse.Health.OnDead -= HandleLost;
+    private void OnDisable()
+    {
+        lighthouse.Health.OnDead -= HandleLost;
+        input.OnKeyPressSkipStage -= SkipStage;
+    }
 
     private void OnDestroy() => _cancel?.Dispose();
 
@@ -73,7 +88,7 @@ public sealed class RaidSystem : MonoBehaviour
 
         IsBattle = true;
         buildSystem.IsLocked = true;
-        RemoveShips();
+        RemoveEnemies();
         ArmTurrets();
 
         _cancel?.Dispose();
@@ -82,20 +97,54 @@ public sealed class RaidSystem : MonoBehaviour
         OnChanged?.Invoke();
     }
 
+    private void SkipStage()
+    {
+        if (IsWon || IsLost || IsStageCleared || !stageSystem.HasNext) return;
+
+        _cancel?.Cancel();
+        foreach (Shot shot in _incoming)
+        {
+            if (shot.gameObject.activeSelf)
+                PoolManager.Instance.Push(shot);
+        }
+
+        EndBattle();
+        buildSystem.IsLocked = true;
+        IsStageCleared = true;
+        EnterNextStage().Forget();
+        OnChanged?.Invoke();
+    }
+
     private async UniTaskVoid RunRaid(RaidSO raid, CancellationToken token)
+    {
+        if (raid.Airship)
+            SpawnAirship(raid.Airship);
+
+        await UniTask.WhenAll(SpawnShips(raid, token), SpawnBalloons(raid, token));
+        await UniTask.WaitUntil(IsCleared, cancellationToken: token);
+        // 결과 창이 뜨기 전에 마지막 배가 다 가라앉는 것까지 보여 준다
+        if (_index == WaveCount - 1 && !stageSystem.HasNext)
+            await UniTask.WaitUntil(() => _enemies.TrueForAll(enemy => !enemy.gameObject.activeSelf), cancellationToken: token);
+
+        Complete();
+    }
+
+    private async UniTask SpawnShips(RaidSO raid, CancellationToken token)
     {
         for (int i = 0; i < _lineup.Count; i++)
         {
             Spawn(raid.Ship, i);
             await UniTask.Delay(TimeSpan.FromSeconds(raid.SpawnInterval), cancellationToken: token);
         }
+    }
 
-        await UniTask.WaitUntil(IsCleared, cancellationToken: token);
-        // 결과 창이 뜨기 전에 마지막 배가 다 가라앉는 것까지 보여 준다
-        if (_index == WaveCount - 1 && !stageSystem.HasNext)
-            await UniTask.WaitUntil(() => _ships.TrueForAll(ship => !ship.gameObject.activeSelf), cancellationToken: token);
-
-        Complete();
+    private async UniTask SpawnBalloons(RaidSO raid, CancellationToken token)
+    {
+        for (int i = 0; i < raid.BalloonCount; i++)
+        {
+            SpawnBalloon(raid, i);
+            await UniTask.Delay(TimeSpan.FromSeconds(raid.BalloonInterval), cancellationToken: token);
+        }
     }
 
     // 화살표와 안내가 실제 공격과 같도록 전투 전에 방향을 정해 둔다
@@ -131,9 +180,22 @@ public sealed class RaidSystem : MonoBehaviour
                 for (int i = 0; i < raid.ShipCount; i++)
                     _lineup.Add(raid.Direction);
 
-                _directions.Add(raid.Direction);
+                if (raid.ShipCount > 0)
+                    _directions.Add(raid.Direction);
                 break;
         }
+
+        BalloonDirection = PickBalloonDirection();
+    }
+
+    //배가 없는 방향을 먼저 고른다
+    private RaidDirection PickBalloonDirection()
+    {
+        List<RaidDirection> pool = new() { RaidDirection.North, RaidDirection.East, RaidDirection.South, RaidDirection.West };
+        if (_directions.Count < pool.Count)
+            pool.RemoveAll(_directions.Contains);
+
+        return pool[Random.Range(0, pool.Count)];
     }
 
     private void Spawn(ShipSO data, int index)
@@ -145,7 +207,59 @@ public sealed class RaidSystem : MonoBehaviour
         ship.Sail(data, anchor);
         ship.OnFired += HandleFired;
         ship.OnSunk += HandleSunk;
-        _ships.Add(ship);
+        _enemies.Add(ship);
+    }
+
+    private void SpawnBalloon(RaidSO raid, int index)
+    {
+        BalloonSO data = raid.Balloon;
+        int count = raid.BalloonCount;
+        float spread = count > 1 ? Mathf.Lerp(-data.AngleSpread, data.AngleSpread, index / (count - 1f)) : 0f;
+        Vector3 direction = GetHeading((int)BalloonDirection * 90f + spread);
+        //여러 대면 등대 위에서 조금씩 어긋나게
+        Vector3 stop = lighthouse.transform.position;
+        if (count > 1)
+            stop += GetHeading(index * 360f / count) * HoverRadius;
+
+        Vector3 position = GetCoast(direction) + direction * data.SpawnDistance;
+        //화면 밖 상공에서 수직으로 내려온다
+        Vector3 from = position + Vector3.up * Mathf.Max(cameraRig.GetHiddenHeight(position), data.HighHeight);
+        LaunchBalloon(data, position, stop, from);
+    }
+
+    private void LaunchBalloon(BalloonSO data, Vector3 position, Vector3 stop, Vector3 from)
+    {
+        Balloon balloon = Instantiate(data.Prefab, position, Quaternion.identity, transform);
+        balloon.OnSunk += HandleSunk;
+        balloon.OnBombed += cameraRig.Shake;
+        balloon.Fly(data, lighthouse, island, stop, from);
+        _enemies.Add(balloon);
+    }
+
+    private void SpawnAirship(AirshipSO data)
+    {
+        Vector3 direction = GetHeading((int)BalloonDirection * 90f);
+        Vector3 position = GetCoast(direction) + direction * data.SpawnDistance;
+        Airship airship = Instantiate(data.Prefab, position, Quaternion.identity, transform);
+        airship.OnSunk += HandleSunk;
+        airship.OnBurst += HandleBurst;
+        airship.Fly(data, island, lighthouse.transform.position);
+        _enemies.Add(airship);
+    }
+
+    private void HandleBurst(Airship airship)
+    {
+        if (!IsBattle) return;
+
+        cameraRig.Shake();
+        AirshipSO data = airship.Source;
+        Vector3 from = airship.transform.position;
+        for (int i = 0; i < data.BalloonCount; i++)
+        {
+            Vector3 heading = GetHeading(airship.transform.eulerAngles.y + i * 360f / data.BalloonCount);
+            Vector3 stop = lighthouse.transform.position + heading * HoverRadius;
+            LaunchBalloon(data.Balloon, from + heading * data.ScatterDistance, stop, from);
+        }
     }
 
     // 같은 방향의 배들은 겹치지 않게 부채꼴로 고르게 벌린다
@@ -166,6 +280,13 @@ public sealed class RaidSystem : MonoBehaviour
     }
 
     public static Vector3 GetHeading(float angle) => Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+
+    public Vector3 GetCoast(Vector3 direction)
+    {
+        Vector3 origin = lighthouse.transform.position;
+        origin.y = island.WaterHeight;
+        return origin + direction * GetCoastDistance(direction, LaneWidth);
+    }
 
     // 뱃머리와 옆면이 땅에 닿으면 닿지 않을 때까지 더 먼 바다에 세운다
     public Vector3 GetAnchor(Vector3 direction, ShipSO data)
@@ -216,12 +337,12 @@ public sealed class RaidSystem : MonoBehaviour
     private void ArmTurrets()
     {
         _turrets.Clear();
-        _turrets.Add(lighthouse.Arm(_ships));
+        _turrets.Add(lighthouse.Arm(_enemies));
         foreach (IslandTile tile in island.Tiles)
         {
             if (!tile.IsOccupied || !tile.Building.TryGetComponent(out Turret turret)) continue;
 
-            turret.Arm(tile.Building.Source, economy.GetStats(tile.Building), _ships, lighthouse.transform.position);
+            turret.Arm(tile.Building.Source, economy.GetStats(tile.Building), _enemies, lighthouse.transform.position);
             _turrets.Add(turret);
         }
     }
@@ -229,9 +350,9 @@ public sealed class RaidSystem : MonoBehaviour
     // 모든 배가 가라앉고 날아오던 포탄까지 사라져야 끝난다
     private bool IsCleared()
     {
-        foreach (Ship ship in _ships)
+        foreach (Enemy enemy in _enemies)
         {
-            if (ship.Health.IsAlive) return false;
+            if (!enemy.IsCleared) return false;
         }
 
         foreach (Shot shot in _incoming)
@@ -252,6 +373,8 @@ public sealed class RaidSystem : MonoBehaviour
             Plan();
             buildSystem.IsLocked = false;
             economy.CompleteRaid();
+            if (!string.IsNullOrEmpty(NextRaid.Notice))
+                toastChannel.Raise(NextRaid.Notice);
         }
         else if (stageSystem.HasNext)
         {
@@ -280,7 +403,12 @@ public sealed class RaidSystem : MonoBehaviour
     {
         toastChannel.Raise($"STAGE {stageSystem.Number} CLEAR");
         await UniTask.Delay(TimeSpan.FromSeconds(StageClearTime), cancellationToken: destroyCancellationToken);
-        RemoveShips();
+        await EnterNextStage();
+    }
+
+    private async UniTask EnterNextStage()
+    {
+        RemoveEnemies();
         _clearedWaves += WaveCount;
         _index = 0;
         await stageSystem.Expand();
@@ -302,12 +430,12 @@ public sealed class RaidSystem : MonoBehaviour
             turret.Disarm();
     }
 
-    private void RemoveShips()
+    private void RemoveEnemies()
     {
-        foreach (Ship ship in _ships)
-            Destroy(ship.gameObject);
+        foreach (Enemy enemy in _enemies)
+            Destroy(enemy.gameObject);
 
-        _ships.Clear();
+        _enemies.Clear();
     }
 
     private void HandleFired(Ship ship)
@@ -335,7 +463,7 @@ public sealed class RaidSystem : MonoBehaviour
         return point;
     }
 
-    private void HandleSunk(Ship ship) => economy.Earn(ship.Source.Bounty);
+    private void HandleSunk(Enemy enemy) => economy.Earn(enemy.Bounty);
 
     private void HandleLost()
     {
@@ -343,10 +471,10 @@ public sealed class RaidSystem : MonoBehaviour
         IsLost = true;
         EndBattle();
 
-        foreach (Ship ship in _ships)
+        foreach (Enemy enemy in _enemies)
         {
-            ship.enabled = false;
-            if (ship.TryGetComponent(out Tentacle tentacle))
+            enemy.enabled = false;
+            if (enemy.TryGetComponent(out Tentacle tentacle))
                 tentacle.enabled = false;
         }
 

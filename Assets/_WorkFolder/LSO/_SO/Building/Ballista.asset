@@ -15,13 +15,14 @@ MonoBehaviour:
   <BuildingName>k__BackingField: Ballista
   <Prefab>k__BackingField: {fileID: 5487820210077220656, guid: ae705f4d985c2bd45b3aa316256e1b8e, type: 3}
   <Icon>k__BackingField: {fileID: 21300000, guid: bf5d6726f31abcc489dd1aa6091cb6f3, type: 3}
-  <Description>k__BackingField: "\uBA3C\uBC14\uB2E4\uC758 \uBC30\uBD80\uD130 \uC120\uC81C\uACF5\uACA9"
+  <Description>k__BackingField: "\uC5F4\uAE30\uAD6C\u00B7\uBE44\uD589\uC120 \uC804\uC6A9\n\uACE0\uACF5\uC5D0\uC11C\uB3C4 \uBC18\uB4DC\uC2DC \uBA85\uC911"
   <Cost>k__BackingField: 45
   <Income>k__BackingField: 0
   <Range>k__BackingField: 6.7
   <Damage>k__BackingField: 24
   <Delay>k__BackingField: 2.8
-  <Priority>k__BackingField: 2
+  <Priority>k__BackingField: 0
+  <AirOnly>k__BackingField: 1
   <SplashRadius>k__BackingField: 0
   <SplashDamage>k__BackingField: 0
   maxSlope: 0.4

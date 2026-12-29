@@ -43,7 +43,7 @@ public sealed class Shot : MonoBehaviour, IPoolable
         if (!Fly(aim)) return;
 
         // 회피한 배는 추가 피해와 범위 피해도 받지 않는다
-        if (!_target.TryGetComponent(out Ship ship) || !ship.TryDodge())
+        if (!_target.TryGetComponent(out Enemy enemy) || !enemy.TryDodge())
         {
             _target.TakeDamage(_damage);
             _onHit?.Invoke(_target);

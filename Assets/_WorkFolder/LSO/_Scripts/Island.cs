@@ -49,6 +49,9 @@ public sealed class Island : MonoBehaviour
 
     public bool IsLand(Vector3 position) => GetHeight(position) > WaterHeight;
 
+    //바다 위면 수면 높이
+    public float GetSurface(Vector3 position) => Mathf.Max(GetHeight(position), WaterHeight);
+
     private Vector2Int GetCell(Vector3 position) => (Vector2Int)_grid.WorldToCell(position);
 
     private void CreateTiles()

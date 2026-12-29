@@ -475,6 +475,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 14bd4bd2e1ba10549a9f8ca6b6fe26a5, type: 2}
   - {fileID: 11400000, guid: a934bcf78f3816e4d9d27182eaa266eb, type: 2}
   cannonball: {fileID: 11400000, guid: 2ffc203dd1c72e749abbe40e82203756, type: 2}
+  input: {fileID: 11400000, guid: 4bd971be0be2461d886ac081866c86d0, type: 2}
   clearChannel: {fileID: 11400000, guid: 0c1edf28b3576c94b8d387d9c6056715, type: 2}
   failChannel: {fileID: 11400000, guid: 996101d00b96de042b9b323c55c3b8e9, type: 2}
 --- !u!114 &3675237308672874029

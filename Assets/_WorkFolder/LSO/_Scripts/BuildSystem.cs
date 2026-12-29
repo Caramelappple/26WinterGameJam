@@ -42,14 +42,14 @@ public sealed class BuildSystem : MonoBehaviour
         return _economy.Coins < source.Cost ? BuildResult.NotEnoughCoins : result;
     }
 
-    public BuildResult TryBuild(IslandTile tile, BuildingSO source)
+    public BuildResult TryBuild(IslandTile tile, BuildingSO source, Quaternion rotation)
     {
         BuildResult result = Evaluate(tile, source);
         if (result != BuildResult.Success) return result;
 
         _economy.Pay(source.Cost);
 
-        Building building = Instantiate(source.Prefab, tile.Position, Quaternion.identity, transform);
+        Building building = Instantiate(source.Prefab, tile.Position, rotation, transform);
         building.Initialize(source, tile, source.Cost);
         tile.SetBuilding(building);
         OnBuilt?.Invoke(building);

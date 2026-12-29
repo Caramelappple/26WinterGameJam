@@ -405,6 +405,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c71bdd12da251c8479b907a28c62f59a, type: 2}
   - {fileID: 11400000, guid: 11b201c835255f548bd2e37f96d2f153, type: 2}
   toastChannel: {fileID: 11400000, guid: 12755f43c2e365c45b24101e2eba8366, type: 2}
+  ghostMaterial: {fileID: 2100000, guid: 1411d60c905fd6643ba6c63dda5306a2, type: 2}
+  ghostAlpha: 0.45
 --- !u!114 &3511589889701219756
 MonoBehaviour:
   m_ObjectHideFlags: 0

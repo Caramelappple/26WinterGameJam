@@ -395,7 +395,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3511589889701219756, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
   m_PrefabInstance: {fileID: 4988369573378949402}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 4988369573378949407}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f44f47edcdbcb4e4492c39361146fc21, type: 3}
@@ -1389,14 +1389,17 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7501002852755056999, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4988369573378949410}
   m_SourcePrefab: {fileID: 100100000, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
 --- !u!114 &4988369573378949403 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5513178824857130456, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
   m_PrefabInstance: {fileID: 4988369573378949402}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 4988369573378949407}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eafc73338e38e69409ec4681721dcbe0, type: 3}
@@ -1424,17 +1427,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7549da91d97081641ba7db2672187b8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrassField
+--- !u!114 &4988369573378949406 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 284273616106947409, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+  m_PrefabInstance: {fileID: 4988369573378949402}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4988369573378949407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccb386838e238634da7091a46abe06f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildSystem
+--- !u!1 &4988369573378949407 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7501002852755056999, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+  m_PrefabInstance: {fileID: 4988369573378949402}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &4988369573378949409 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 913249191253606191, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
   m_PrefabInstance: {fileID: 4988369573378949402}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 4988369573378949407}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0058327968bfba941960a17a39d2aa7f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildController
+--- !u!114 &4988369573378949410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4988369573378949407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c85705dd0b6d7994a89a5477081d08cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunSaver
+  island: {fileID: 320883366}
+  buildSystem: {fileID: 4988369573378949406}
+  buildController: {fileID: 4988369573378949409}
+  economy: {fileID: 1745680500}
+  lighthouse: {fileID: 2005272013}
+  raidSystem: {fileID: 4988369573378949403}
+  stageSystem: {fileID: 1915012328}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

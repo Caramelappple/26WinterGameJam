@@ -37,7 +37,11 @@ namespace UI
             titleButton.onClick.RemoveListener(HandleTitle);
         }
 
-        private void HandleRestart() => loadChannel.Raise(gameObject.scene.name);
+        private void HandleRestart()
+        {
+            SaveStorage.Delete();
+            loadChannel.Raise(gameObject.scene.name);
+        }
 
         private void HandleSettings() => manager.Open(settingsPanel);
 

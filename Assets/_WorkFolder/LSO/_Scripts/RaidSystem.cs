@@ -100,6 +100,28 @@ public sealed class RaidSystem : MonoBehaviour
         OnChanged?.Invoke();
     }
 
+    public void Write(SaveData data)
+    {
+        data.Wave = _index;
+        data.ClearedWaves = _clearedWaves;
+        data.Lineup.AddRange(_lineup);
+        data.Directions.AddRange(_directions);
+        data.BalloonDirection = BalloonDirection;
+    }
+
+    //방향까지 되돌려야 다시 켜서 습격 방향을 바꿀 수 없다
+    public void Restore(SaveData data)
+    {
+        _index = data.Wave;
+        _clearedWaves = data.ClearedWaves;
+        _lineup.Clear();
+        _lineup.AddRange(data.Lineup);
+        _directions.Clear();
+        _directions.AddRange(data.Directions);
+        BalloonDirection = data.BalloonDirection;
+        OnChanged?.Invoke();
+    }
+
     private void SkipStage()
     {
         if (IsWon || IsLost || IsStageCleared || !stageSystem.HasNext) return;

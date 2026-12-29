@@ -41,9 +41,9 @@ namespace UI
             titleButton.onClick.RemoveListener(HandleTitle);
         }
 
-        private void HandleClear(int score) => Show("<wave>클리어!</wave>", score);
+        private void HandleClear(int score) => Show("VICTORY", score);
 
-        private void HandleFail(int score) => Show("<shake>게임 오버</shake>", score);
+        private void HandleFail(int score) => Show("GAME OVER", score);
 
         private void Show(string message, int score)
         {
@@ -54,7 +54,7 @@ namespace UI
             manager.Open(panel);
             headline.SetText(message);
             scoreText.Set(score);
-            bestText.text = $"최고 점수 {best:N0}";
+            bestText.text = best.ToString("N0");
         }
 
         private void HandleRestart() => loadChannel.Raise(gameObject.scene.name);

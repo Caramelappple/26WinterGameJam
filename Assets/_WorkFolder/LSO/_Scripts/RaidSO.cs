@@ -1,13 +1,5 @@
 using UnityEngine;
 
-public enum RaidDirection
-{
-    North,
-    East,
-    South,
-    West
-}
-
 public enum RaidApproach
 {
     // 정해진 한 방향

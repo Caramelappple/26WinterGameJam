@@ -5153,3 +5153,5 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e6a90d964b8f82242b506cd9d654e7a3, type: 3}
   m_PrefabInstance: {fileID: 1036982619909199055}
   m_PrefabAsset: {fileID: 0}
+  repairCostPerStage: 6
+  cooldownPerStage: 1

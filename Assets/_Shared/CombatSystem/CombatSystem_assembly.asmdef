@@ -1,0 +1,16 @@
+{
+    "name": "CombatSystem_assembly",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1e8a6991ed2d7a24faaecf5bc200dcd3"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

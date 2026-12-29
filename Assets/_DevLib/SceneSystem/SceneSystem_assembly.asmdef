@@ -1,0 +1,20 @@
+{
+    "name": "SceneSystem_assembly",
+    "rootNamespace": "",
+    "references": [
+        "GUID:85a9d71bbba4ff9d19730332e243b6e8",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23",
+        "GUID:029c1c1b674aaae47a6841a0b89ad80e",
+        "GUID:2d4daa1a29c59da408bfa9dcde8159bc",
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

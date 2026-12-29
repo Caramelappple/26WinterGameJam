@@ -1,0 +1,17 @@
+{
+    "name": "InputSO_assembly",
+    "rootNamespace": "",
+    "references": [
+        "GUID:2285514c074819bc9f770e6b0bf48ffb",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

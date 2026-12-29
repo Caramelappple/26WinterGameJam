@@ -520,6 +520,7 @@ MonoBehaviour:
     m_Quality: 3
     m_FrameInfluence: 0.1
     m_JitterScale: 1
+  cameraShake: 0.12
     m_MipBias: 0
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
@@ -857,7 +858,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2065335184}
-        m_TargetAssemblyTypeName: UI.HealthBar, Assembly-CSharp
+        m_TargetAssemblyTypeName: UI.HealthBar, UI_assembly
         m_MethodName: Set
         m_Mode: 0
         m_Arguments:
@@ -1324,7 +1325,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: UI.UIManager, Assembly-CSharp
+      value: UI.UIManager, UI_assembly
       objectReference: {fileID: 0}
     - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
@@ -1332,7 +1333,7 @@ PrefabInstance:
       objectReference: {fileID: 2065335187}
     - target: {fileID: 6883026163883889964, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UI.UIPanel, Assembly-CSharp
+      value: UI.UIPanel, UI_assembly
       objectReference: {fileID: 0}
     - target: {fileID: 6999343704714144194, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -1376,7 +1377,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: UI.UIManager, Assembly-CSharp
+      value: UI.UIManager, UI_assembly
       objectReference: {fileID: 0}
     - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
@@ -1384,7 +1385,7 @@ PrefabInstance:
       objectReference: {fileID: 2065335186}
     - target: {fileID: 8914139050185797646, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UI.UIPanel, Assembly-CSharp
+      value: UI.UIPanel, UI_assembly
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

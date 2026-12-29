@@ -16,11 +16,13 @@ Shader "LSO/Tilt Shift"
         float _Radius;
         float _Center;
         float _Width;
+        float _Height;
         float _Falloff;
 
         half4 Blur(float2 uv, float2 direction)
         {
-            float amount = smoothstep(_Width, _Width + _Falloff, abs(uv.y - _Center));
+            float edge = length((uv - float2(0.5, _Center)) / float2(_Width, _Height));
+            float amount = smoothstep(1, 1 + _Falloff, edge);
             float2 stride = direction * (amount * _Radius * _ScreenParams.y / 1080 / SAMPLES) / _ScreenParams.xy;
 
             half4 sum = 0;

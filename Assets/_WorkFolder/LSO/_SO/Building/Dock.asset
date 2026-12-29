@@ -17,6 +17,10 @@ MonoBehaviour:
   <Icon>k__BackingField: {fileID: 21300000, guid: 313803319bb8d7540966a712d42f286a, type: 3}
   <Description>k__BackingField: "\uD574\uC548 \uC804\uC6A9 \xB7 \uAE30\uBCF8 \uC218\uC785
     +12\n\uC8FC\uBCC0 House \uC218\uC785 +6"
+  <DebrisColors>k__BackingField:
+  - {r: 0.8823529, g: 0.7411765, b: 0.5176471, a: 1}
+  - {r: 0.6901961, g: 0.5137255, b: 0.3372549, a: 1}
+  - {r: 0.6784314, g: 0.5921569, b: 0.4078431, a: 1}
   <Cost>k__BackingField: 22
   <Income>k__BackingField: 12
   <Range>k__BackingField: 0

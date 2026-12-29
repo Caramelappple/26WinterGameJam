@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using UnityEngine;
 
 public enum BuildResult
@@ -17,6 +18,10 @@ public sealed class BuildSystem : MonoBehaviour
 {
     //새 섬을 본 뒤에 무너지게
     private const float DemolishDelay = 1.2f;
+    private const float PunchScale = 0.3f;
+    private const float PunchTime = 0.4f;
+
+    [SerializeField] private Material debrisMaterial;
 
     public event Action<Building> OnBuilt;
     public event Action<Building> OnRemoved;
@@ -52,7 +57,8 @@ public sealed class BuildSystem : MonoBehaviour
         if (result != BuildResult.Success) return result;
 
         _economy.Pay(source.Cost);
-        Place(tile, source, rotation, source.Cost);
+        Building building = Place(tile, source, rotation, source.Cost);
+        building.transform.DOPunchScale(Vector3.one * PunchScale, PunchTime, 6, 0.5f).SetLink(building.gameObject);
         return BuildResult.Success;
     }
 
@@ -70,22 +76,22 @@ public sealed class BuildSystem : MonoBehaviour
     {
         tile.Reserve();
         Building ruin = Instantiate(source.Prefab, tile.Position, rotation, transform);
-        foreach (Collider body in ruin.GetComponentsInChildren<Collider>())
-            body.enabled = false;
+        DisableColliders(ruin);
 
         await UniTask.Delay(TimeSpan.FromSeconds(DemolishDelay), cancellationToken: destroyCancellationToken);
-        await Collapse.Play(ruin.gameObject, destroyCancellationToken);
+        await Collapse.Play(ruin.gameObject, source.DebrisColors, debrisMaterial, destroyCancellationToken);
 
         tile.Release();
         _economy.Earn(price);
     }
 
-    private void Place(IslandTile tile, BuildingSO source, Quaternion rotation, int price)
+    private Building Place(IslandTile tile, BuildingSO source, Quaternion rotation, int price)
     {
         Building building = Instantiate(source.Prefab, tile.Position, rotation, transform);
         building.Initialize(source, tile, price);
         tile.SetBuilding(building);
         OnBuilt?.Invoke(building);
+        return building;
     }
 
     public bool TryRemove(IslandTile tile)
@@ -95,7 +101,14 @@ public sealed class BuildSystem : MonoBehaviour
         Building building = tile.Building;
         tile.ClearBuilding();
         OnRemoved?.Invoke(building);
-        Destroy(building.gameObject);
+        DisableColliders(building);
+        Collapse.Fall(building.gameObject, building.Source.DebrisColors, debrisMaterial, destroyCancellationToken).Forget();
         return true;
+    }
+
+    private static void DisableColliders(Building building)
+    {
+        foreach (Collider body in building.GetComponentsInChildren<Collider>())
+            body.enabled = false;
     }
 }

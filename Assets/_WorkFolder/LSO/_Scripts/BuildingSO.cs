@@ -15,6 +15,8 @@ public sealed class BuildingSO : ScriptableObject
     [field: SerializeField] public Building Prefab { get; private set; }
     [field: SerializeField] public Sprite Icon { get; private set; }
     [field: SerializeField, TextArea] public string Description { get; private set; }
+    [field: Tooltip("무너질 때 흩어지는 파편 색")]
+    [field: SerializeField] public Color[] DebrisColors { get; private set; }
 
     [field: Header("경제")]
     [field: SerializeField] public int Cost { get; private set; }

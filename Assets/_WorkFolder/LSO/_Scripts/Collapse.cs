@@ -12,34 +12,43 @@ public static class Collapse
     private const float DebrisTime = 0.9f;
     private const int DebrisCount = 18;
 
-    public static async UniTask Play(GameObject target, CancellationToken token)
+    private static readonly int ColorId = Shader.PropertyToID("_AlbedoColor");
+
+    public static async UniTask Play(GameObject target, Color[] colors, Material material, CancellationToken token)
     {
         await target.transform
             .DOShakePosition(ShakeTime, new Vector3(ShakeStrength, 0f, ShakeStrength), 30, 90f, false, false)
             .SetLink(target)
             .ToUniTask(cancellationToken: token);
 
-        Scatter(target);
+        await Fall(target, colors, material, token);
+    }
+
+    public static async UniTask Fall(GameObject target, Color[] colors, Material material, CancellationToken token)
+    {
+        Scatter(target.transform.position, colors, material);
         await target.transform.DOScaleY(0f, FallTime).SetEase(Ease.InBack).SetLink(target).ToUniTask(cancellationToken: token);
         Object.Destroy(target);
     }
 
-    // 파편은 건물의 머티리얼을 그대로 쓴다
-    private static void Scatter(GameObject target)
+    private static void Scatter(Vector3 origin, Color[] colors, Material material)
     {
-        Renderer[] parts = target.GetComponentsInChildren<Renderer>();
-        Vector3 origin = target.transform.position;
+        MaterialPropertyBlock block = new();
 
         for (int i = 0; i < DebrisCount; i++)
         {
             GameObject debris = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Object.Destroy(debris.GetComponent<Collider>());
-            debris.GetComponent<Renderer>().sharedMaterial = parts[Random.Range(0, parts.Length)].sharedMaterial;
+
+            Renderer body = debris.GetComponent<Renderer>();
+            body.sharedMaterial = material;
+            block.SetColor(ColorId, colors[Random.Range(0, colors.Length)]);
+            body.SetPropertyBlock(block);
 
             Vector2 side = Random.insideUnitCircle;
             debris.transform.position = origin + new Vector3(side.x * 0.3f, Random.Range(0.15f, 0.55f), side.y * 0.3f);
             debris.transform.rotation = Random.rotation;
-            debris.transform.localScale = Vector3.one * Random.Range(0.12f, 0.24f);
+            debris.transform.localScale = Vector3.one * Random.Range(0.07f, 0.14f);
 
             Vector3 landing = origin + new Vector3(side.x, 0.05f, side.y) * Random.Range(0.6f, 1f);
             DOTween.Sequence()

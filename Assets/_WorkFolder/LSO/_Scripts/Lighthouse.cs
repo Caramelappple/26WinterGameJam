@@ -69,5 +69,6 @@ public sealed class Lighthouse : MonoBehaviour
 
         economy.Spend(RepairCost);
         Health.CurrentHealth += repairAmount;
+        Sfx.Play(SfxId.Repair);
     }
 }

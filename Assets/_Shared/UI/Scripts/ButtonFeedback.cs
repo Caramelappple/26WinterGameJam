@@ -1,4 +1,3 @@
-using DevLib.ServiceLocator;
 using DevLib.SoundSystem.Runtime;
 using DG.Tweening;
 using UnityEngine;
@@ -16,7 +15,7 @@ namespace UI
         [Header("크기")]
         [SerializeField] private float hoverScale = 1.08f;
 
-        [Header("소리")]
+        [Header("개별 효과음 (비우면 공용 SFX 사용)")]
         [SerializeField] private SoundClipSO hoverClip;
         [SerializeField] private SoundClipSO clickClip;
 
@@ -38,7 +37,7 @@ namespace UI
             if (!_button.IsInteractable()) return;
 
             EventSystem.current.SetSelectedGameObject(gameObject);
-            Play(hoverClip);
+            Play(hoverClip, SfxId.MenuHover);
         }
 
         public void OnSelect(BaseEventData eventData)
@@ -46,12 +45,12 @@ namespace UI
             Grow(hoverScale);
 
             if (eventData is AxisEventData)
-                Play(hoverClip);
+                Play(hoverClip, SfxId.MenuHover);
         }
 
         public void OnDeselect(BaseEventData eventData) => Grow(1f);
 
-        private void HandleClick() => Play(clickClip);
+        private void HandleClick() => Play(clickClip, SfxId.MenuClick);
 
         private void Grow(float scale)
         {
@@ -59,6 +58,10 @@ namespace UI
             transform.DOScale(scale, ScaleTime).SetUpdate(true).SetLink(gameObject);
         }
 
-        private static void Play(SoundClipSO clip) => ServiceLocator.Get<IAudioService>().PlaySfx(clip);
+        private static void Play(SoundClipSO clip, SfxId fallback)
+        {
+            if (clip) Sfx.Play(clip);
+            else Sfx.Play(fallback);
+        }
     }
 }

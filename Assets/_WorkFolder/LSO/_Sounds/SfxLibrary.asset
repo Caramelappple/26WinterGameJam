@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59ebc04b74a3d764921af513a1c5007b, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SfxLibrary
+  entries:
+  - sound: 0
+    clips:
+    - {fileID: 11400000, guid: 60fee691d1168f4d44da33664e241cd4, type: 2}
+    - {fileID: 11400000, guid: d6a14e618c491c48b152c60713402279, type: 2}
+    interval: 0.105
+  - sound: 1
+    clips:
+    - {fileID: 11400000, guid: 08fa4c37e1755abbc575fd668a04b0e0, type: 2}
+    interval: 0.19
+  - sound: 2
+    clips:
+    - {fileID: 11400000, guid: 3bc253210b4fead43ed13e393e63b0b3, type: 2}
+    interval: 0.18
+  - sound: 3
+    clips:
+    - {fileID: 11400000, guid: 4cecade416dfbe482ceeaa5be9af1195, type: 2}
+    interval: 0.145
+  - sound: 4
+    clips:
+    - {fileID: 11400000, guid: 46b277a6b09461b80ba5cd1b39cf6e4c, type: 2}
+    interval: 0.25
+  - sound: 5
+    clips:
+    - {fileID: 11400000, guid: fe00011e614d5f2509e98a96a7165c04, type: 2}
+    interval: 0.19
+  - sound: 6
+    clips:
+    - {fileID: 11400000, guid: 4f7115c3046fea7e94f84905f0a6bddf, type: 2}
+    interval: 0.06
+  - sound: 7
+    clips:
+    - {fileID: 11400000, guid: 4c7fda6ef29e04a84cd0722bd3c7406e, type: 2}
+    interval: 0.045
+  - sound: 8
+    clips:
+    - {fileID: 11400000, guid: e754a4d311ea77ca4ce2483c5b17032b, type: 2}
+    interval: 0.045
+  - sound: 9
+    clips:
+    - {fileID: 11400000, guid: 6db64cb6bf8d8680c5acd7e74aa9a9c4, type: 2}
+    - {fileID: 11400000, guid: 707a72d653ab3c622d66c75bd1983503, type: 2}
+    - {fileID: 11400000, guid: f60e14c1bd52aba36634a2bcc391a0b8, type: 2}
+    interval: 0.055
+  - sound: 10
+    clips:
+    - {fileID: 11400000, guid: e73793a2b735d9ea0f9d1f36f54e4201, type: 2}
+    interval: 0.24
+  - sound: 11
+    clips:
+    - {fileID: 11400000, guid: 450e5ead6134b014bdb62050bafa35b4, type: 2}
+    interval: 0.16
+  - sound: 12
+    clips:
+    - {fileID: 11400000, guid: 6ea50ac5d85d2a7c982b550f44955aa2, type: 2}
+    interval: 0.1
+  - sound: 13
+    clips:
+    - {fileID: 11400000, guid: 5e3c3658569597f444587821f766300f, type: 2}
+    interval: 0.26
+  - sound: 14
+    clips:
+    - {fileID: 11400000, guid: ec11f487bf07bb348b5adab5d4fe437e, type: 2}
+    interval: 0.4
+  - sound: 15
+    clips:
+    - {fileID: 11400000, guid: 37fa30348c2f634b018b59d8ec1772b7, type: 2}
+    interval: 0.5
+  - sound: 16
+    clips:
+    - {fileID: 11400000, guid: 1e90a62d247d2ba254a6021b27873048, type: 2}
+    interval: 0.5
+  - sound: 17
+    clips:
+    - {fileID: 11400000, guid: c9acebe386d654fe4a580692d0cdc781, type: 2}
+    interval: 0.045
+  - sound: 18
+    clips:
+    - {fileID: 11400000, guid: 212f8a62397bdad93cbd24f89add30ce, type: 2}
+    interval: 0.035
+  - sound: 19
+    clips:
+    - {fileID: 11400000, guid: eafd5ac1c187e686b1862111989e3dd0, type: 2}
+    interval: 0
+  - sound: 20
+    clips:
+    - {fileID: 11400000, guid: d27bf0087966bdaf0074445bd9da2d92, type: 2}
+    interval: 0
+  - sound: 21
+    clips:
+    - {fileID: 11400000, guid: 46ab572b68929e61ce1bd094313a0a83, type: 2}
+    interval: 0

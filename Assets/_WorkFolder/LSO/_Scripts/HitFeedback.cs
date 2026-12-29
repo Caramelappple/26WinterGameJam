@@ -50,6 +50,11 @@ public sealed class HitFeedback : MonoBehaviour
 
     private void HandleDamaged(float damage)
     {
+        if (TryGetComponent(out Lighthouse _))
+            Sfx.Play(SfxId.LighthouseHit);
+        else if (_health.IsAlive)
+            Sfx.Play(SfxId.EnemyHit);
+
         _damage += damage;
 
         // 이어지는 침몰·추락 연출이 원래 크기에서 시작하게 먼저 끝낸다

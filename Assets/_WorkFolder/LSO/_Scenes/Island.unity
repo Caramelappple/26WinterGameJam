@@ -319,6 +319,7 @@ GameObject:
   - component: {fileID: 1578787877}
   - component: {fileID: 1578787876}
   - component: {fileID: 1578787875}
+  - component: {fileID: 1578787878}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -326,6 +327,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &1578787878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578787874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88e0a0c3c930aa94b925324109039d90, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.PoolManager
+  poolingList: {fileID: 11400000, guid: a619da3d019c3584b967f8a498437990, type: 2}
 --- !u!114 &1578787875
 MonoBehaviour:
   m_ObjectHideFlags: 0

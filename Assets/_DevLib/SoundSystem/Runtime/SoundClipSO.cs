@@ -17,6 +17,8 @@ namespace DevLib.SoundSystem.Runtime
 
         [Range(0f, 1f)] public float randomPitchModifier = 0.1f;
         [Range(0f, 1f)] public float volume  = 1f;
+        public bool muted;
+        public float Volume => muted ? 0f : volume;
         [Range(0f, 1f)] public float pitch = 1f;
 
         public float startTime;

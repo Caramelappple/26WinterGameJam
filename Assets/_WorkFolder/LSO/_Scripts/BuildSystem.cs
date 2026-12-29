@@ -58,7 +58,12 @@ public sealed class BuildSystem : MonoBehaviour
 
         int price = _economy.GetPrice(source);
         _economy.Pay(price);
+        int previousLinks = _economy.Links.Count;
         Building building = Place(tile, source, rotation, price);
+        Sfx.Play(SfxId.Build);
+        if (_economy.Links.Count > previousLinks)
+            Sfx.Play(SfxId.Synergy);
+
         building.transform.DOPunchScale(Vector3.one * PunchScale, PunchTime, 6, 0.5f).SetLink(building.gameObject);
         return BuildResult.Success;
     }
@@ -83,6 +88,7 @@ public sealed class BuildSystem : MonoBehaviour
         await Collapse.Play(ruin.gameObject, source.DebrisColors, debrisMaterial, destroyCancellationToken);
 
         tile.Release();
+        if (price > 0) Sfx.Play(SfxId.Coin);
         _economy.Earn(price);
     }
 

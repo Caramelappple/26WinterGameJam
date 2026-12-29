@@ -4386,6 +4386,7 @@ GameObject:
   - component: {fileID: 814227995744433606}
   - component: {fileID: 2176637750186828488}
   - component: {fileID: 1041802722375521859}
+  - component: {fileID: 6115227710933266241}
   m_Layer: 5
   m_Name: Build Hud
   m_TagString: Untagged
@@ -4521,6 +4522,27 @@ MonoBehaviour:
   repairLabel: {fileID: 386351354723977308}
   healthRing: {fileID: 1388639673738184285}
   cooldownRing: {fileID: 0}
+--- !u!114 &6115227710933266241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7687742352485330143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e390f810c02eae9ccd054fb5a434adc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::IslandAudio
+  systemsPrefab: {fileID: 8369756196258526817, guid: c2f6b1a6d0aeff7429295f0577be069f, type: 3}
+  buttons:
+  - {fileID: 8897463200329124935}
+  - {fileID: 1614826508856326026}
+  - {fileID: 3760566679159764769}
+  - {fileID: 6866347085562489189}
+  - {fileID: 6970474156697283103}
+  - {fileID: 4177017772465139046}
+  - {fileID: 7711096812873988102}
 --- !u!1 &7759317057653137178
 GameObject:
   m_ObjectHideFlags: 0

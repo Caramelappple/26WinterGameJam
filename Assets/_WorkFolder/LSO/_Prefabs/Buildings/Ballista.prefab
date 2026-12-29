@@ -114,6 +114,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Turret
   shot: {fileID: 11400000, guid: 553bed208ff5e27408e9caf68393116d, type: 2}
+  fireSound: 0
   muzzleHeight: 0.45
 --- !u!1 &1659641296124125721
 GameObject:

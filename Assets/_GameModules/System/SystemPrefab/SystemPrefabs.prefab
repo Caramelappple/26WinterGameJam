@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8314226692034545953}
+  - component: {fileID: 8314226692034545954}
+  - component: {fileID: 8314226692034545955}
   m_Layer: 0
   m_Name: SystemPrefabs
   m_TagString: Untagged
@@ -32,6 +34,27 @@ Transform:
   - {fileID: 1444219110682918886}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &8314226692034545954
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8369756196258526817}
+  m_Enabled: 1
+--- !u!114 &8314226692034545955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8369756196258526817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2204b4197b07cd3ce7ceb4b3a1d5fef, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sfx
+  master: {fileID: 11400000, guid: 774207895fab05abe83842b79936d1d7, type: 2}
 --- !u!1001 &1126357849610041894
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -86,7 +109,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3771074293017467639, guid: ec33084891c4b88489435d204117e9a5, type: 3}
       propertyPath: logPool
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3771074293017467639, guid: ec33084891c4b88489435d204117e9a5, type: 3}
       propertyPath: soundPlayerPrefab

@@ -15,7 +15,7 @@ MonoBehaviour:
   <Prefab>k__BackingField: {fileID: 7271987752223141595, guid: 89acd3445e21e92499e09101a7441bed, type: 3}
   <Bounty>k__BackingField: 60
   <Unit>k__BackingField: "\uB9C8\uB9AC"
-  <Health>k__BackingField: 360
+  <Health>k__BackingField: 600
   <Damage>k__BackingField: 3
   <Accuracy>k__BackingField: 1
   <DodgeChance>k__BackingField: 0
@@ -23,7 +23,7 @@ MonoBehaviour:
   <SpawnDistance>k__BackingField: 3.3
   <AnchorDistance>k__BackingField: 2.2
   <HalfSize>k__BackingField: {x: 1.4, y: 1.6}
-  <AngleSpread>k__BackingField: 0
+  <AngleSpread>k__BackingField: 30
   <FireLead>k__BackingField: 0
   <MinFirstDelay>k__BackingField: 0.5
   <MaxFirstDelay>k__BackingField: 0.5

@@ -4,6 +4,7 @@ Shader "LSO/Cloud"
     {
         _Color("Color", Color) = (0.97, 0.98, 0.97, 0.95)
         _ShadeColor("Shade Color", Color) = (0.68, 0.86, 0.90, 0.75)
+        _NightColor("Night Color", Color) = (0.2, 0.25, 0.42, 1)
         _Scale("Scale", Range(0.02, 1)) = 0.16
         _Cover("Cover", Range(0, 1)) = 0.5
         _InnerRadius("Inner Radius", Float) = 25
@@ -32,12 +33,16 @@ Shader "LSO/Cloud"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half4 _ShadeColor;
+                half4 _NightColor;
                 float _Scale;
                 float _Cover;
                 float _InnerRadius;
                 float _FadeWidth;
                 float4 _Drift;
             CBUFFER_END
+
+            // DayCycle이 채우는 값
+            float _Darkness;
 
             struct Attributes
             {
@@ -77,6 +82,7 @@ Shader "LSO/Cloud"
 
                 half4 color = lerp(_ShadeColor, _Color, light);
                 color.a *= body;
+                color.rgb *= lerp(1, _NightColor.rgb, _Darkness);
                 return color;
             }
             ENDHLSL

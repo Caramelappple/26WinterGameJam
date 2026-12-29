@@ -1,0 +1,20 @@
+{
+    "name": "SoundSystem_Player_assembly",
+    "rootNamespace": "",
+    "references": [
+        "GUID:f6179e4fdcd0901264e78a3cf33af578",
+        "GUID:b6a338632b89df2458daeea19d692438",
+        "GUID:2d4daa1a29c59da408bfa9dcde8159bc",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f",
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

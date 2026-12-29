@@ -1,0 +1,17 @@
+{
+    "name": "LSO_Sound_assembly",
+    "rootNamespace": "",
+    "references": [
+        "GUID:251fb7da85fc9c7ba5075de4b0416dd0",
+        "GUID:b6a338632b89df2458daeea19d692438"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

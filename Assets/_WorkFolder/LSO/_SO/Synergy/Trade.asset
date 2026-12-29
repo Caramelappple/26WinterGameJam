@@ -16,6 +16,6 @@ MonoBehaviour:
   <Receiver>k__BackingField: {fileID: 11400000, guid: 40439fbd2380e4b41b74e1dc6c2c8f81, type: 2}
   <Radius>k__BackingField: 2.3
   <Stat>k__BackingField: 0
-  <Amount>k__BackingField: 6
-  <Label>k__BackingField: "\uBC94\uC704 \uB0B4 House \uC218\uC785 +6"
+  <Amount>k__BackingField: 4
+  <Label>k__BackingField: "\uBC94\uC704 \uB0B4 House \uC218\uC785 +4"
   <Color>k__BackingField: {r: 0.68235296, g: 0.91764706, b: 0.5019608, a: 1}

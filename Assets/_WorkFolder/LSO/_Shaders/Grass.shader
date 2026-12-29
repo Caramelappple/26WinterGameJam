@@ -40,11 +40,14 @@ Shader "LSO/Grass"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Noise.hlsl"
+            #include "LocalLights.hlsl"
 
             TEXTURE2D(_CellMap);
 
@@ -122,6 +125,7 @@ Shader "LSO/Grass"
                 // 지형처럼 법선을 위로 고정해야 바닥과 밝기가 이어진다
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 lighting = light.color * lerp(_ShadowFloor, 1, light.shadowAttenuation) + SampleSH(half3(0, 1, 0));
+                lighting += GetLocalLights(input.positionWS, input.positionCS);
 
                 half3 color = input.color * lighting;
                 color = MixFog(color, input.fogFactor);

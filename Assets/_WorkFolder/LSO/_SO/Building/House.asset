@@ -22,6 +22,7 @@ MonoBehaviour:
   - {r: 0.7764706, g: 0.4588235, b: 0.3529412, a: 1}
   - {r: 0.6862745, g: 0.5098039, b: 0.3333333, a: 1}
   <Cost>k__BackingField: 15
+  <CostGrowth>k__BackingField: 0.06
   <Income>k__BackingField: 7
   <Range>k__BackingField: 0
   <Damage>k__BackingField: 0

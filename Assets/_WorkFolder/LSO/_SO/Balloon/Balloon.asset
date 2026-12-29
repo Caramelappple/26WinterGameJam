@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BalloonSO
   <Prefab>k__BackingField: {fileID: 7619266738644306747, guid: 6f7613100868d66429f541b3546a847d, type: 3}
   <Bounty>k__BackingField: 8
-  <Health>k__BackingField: 180
+  <Health>k__BackingField: 120
   <HighHitChance>k__BackingField: 0.1
   <EnterTime>k__BackingField: 2.5
   <HighSpeed>k__BackingField: 1.5

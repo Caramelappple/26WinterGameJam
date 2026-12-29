@@ -10,15 +10,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1320747033169340197, guid: 6f7613100868d66429f541b3546a847d, type: 3}
       propertyPath: squash
-      value: 0.25
+      value: 0.125
       objectReference: {fileID: 0}
     - target: {fileID: 1320747033169340197, guid: 6f7613100868d66429f541b3546a847d, type: 3}
       propertyPath: sparkCount
       value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 1320747033169340197, guid: 6f7613100868d66429f541b3546a847d, type: 3}
-      propertyPath: popupHeight
-      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: 1409712006671045801, guid: 6f7613100868d66429f541b3546a847d, type: 3}
       propertyPath: m_Name

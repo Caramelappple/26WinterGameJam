@@ -48,7 +48,7 @@ public sealed class BuildSystem : MonoBehaviour
         BuildResult result = Check(tile, source);
         if (result != BuildResult.Success) return result;
 
-        return _economy.Coins < source.Cost ? BuildResult.NotEnoughCoins : result;
+        return _economy.Coins < _economy.GetPrice(source) ? BuildResult.NotEnoughCoins : result;
     }
 
     public BuildResult TryBuild(IslandTile tile, BuildingSO source, Quaternion rotation)
@@ -56,9 +56,10 @@ public sealed class BuildSystem : MonoBehaviour
         BuildResult result = Evaluate(tile, source);
         if (result != BuildResult.Success) return result;
 
-        _economy.Pay(source.Cost);
+        int price = _economy.GetPrice(source);
+        _economy.Pay(price);
         int previousLinks = _economy.Links.Count;
-        Building building = Place(tile, source, rotation, source.Cost);
+        Building building = Place(tile, source, rotation, price);
         Sfx.Play(SfxId.Build);
         if (_economy.Links.Count > previousLinks)
             Sfx.Play(SfxId.Synergy);

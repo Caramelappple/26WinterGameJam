@@ -48,6 +48,8 @@ Shader "LSO/Water"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -55,6 +57,7 @@ Shader "LSO/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "Noise.hlsl"
+            #include "LocalLights.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _DeepColor;
@@ -180,6 +183,7 @@ Shader "LSO/Water"
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
                 half3 lighting = light.color * (saturate(light.direction.y) * light.shadowAttenuation) + SampleSH(half3(0, 1, 0));
+                lighting += GetLocalLights(input.positionWS, input.positionCS);
 
                 half3 body = lerp(_ShallowColor.rgb, _DeepColor.rgb, smoothstep(0, _ShallowDepth * 2, bentDepth));
 

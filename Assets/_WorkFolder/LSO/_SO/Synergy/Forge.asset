@@ -21,7 +21,7 @@ MonoBehaviour:
   <NeedsPartner>k__BackingField: 1
   <Partner>k__BackingField: {fileID: 11400000, guid: a4d54cbdf66bdbb45aa5fa162fb24c21, type: 2}
   <Stat>k__BackingField: 4
-  <Amount>k__BackingField: 8
+  <Amount>k__BackingField: 16
   <Label>k__BackingField: "\uACF5\uACA9 \uC2DC\uC124\uC758 \uCCAB \uD0C0\uACA9 \uD53C\uD574
-    +8"
+    +16"
   <Color>k__BackingField: {r: 0.95, g: 0.35, b: 0.3, a: 1}

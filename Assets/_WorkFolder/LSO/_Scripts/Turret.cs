@@ -16,6 +16,7 @@ public sealed class Turret : MonoBehaviour
     [SerializeField] private SfxId fireSound = SfxId.Arrow;
     [SerializeField] private float muzzleHeight = 1f;
     [SerializeField] private Transform head;
+    [SerializeField] private CatapultArm catapultArm;
 
     private IReadOnlyList<Enemy> _enemies;
     private BuildingSO _source;
@@ -33,6 +34,7 @@ public sealed class Turret : MonoBehaviour
 
         _cooldown = _stats.Delay;
         if (head) Recoil();
+        if (catapultArm) catapultArm.Throw();
         Shot bullet = (Shot)PoolManager.Instance.Pop(shot.ItemName);
         Sfx.Play(fireSound);
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;

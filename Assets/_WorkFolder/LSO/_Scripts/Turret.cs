@@ -34,7 +34,7 @@ public sealed class Turret : MonoBehaviour
         if (head) Recoil();
         Shot bullet = (Shot)PoolManager.Instance.Pop(shot.ItemName);
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;
-        if (!_source.AirOnly && Random.value > target.HitChance)
+        if (Random.value > target.HitChance)
             bullet.LaunchMiss(muzzle, GetMissPoint(muzzle, target.transform.position));
         else
             bullet.Launch(muzzle, target.Health, _stats.Damage, HandleHit);
@@ -85,7 +85,8 @@ public sealed class Turret : MonoBehaviour
         foreach (Enemy enemy in _enemies)
         {
             if (!enemy.IsTargetable || enemy == hit || enemy.IsHigh != hit.IsHigh) continue;
-            if (GetDistance(target.transform.position, enemy.transform.position) > _source.SplashRadius || enemy.TryDodge()) continue;
+            if (GetDistance(target.transform.position, enemy.transform.position) > _source.SplashRadius) continue;
+            if (Random.value > enemy.HitChance || enemy.TryDodge()) continue;
 
             enemy.Health.TakeDamage(_source.SplashDamage);
         }

@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AirshipSO
   <Prefab>k__BackingField: {fileID: 7838398829824979983, guid: 76c610c0591f2c844a39568744cc8dee, type: 3}
   <Bounty>k__BackingField: 30
-  <Health>k__BackingField: 450
+  <Health>k__BackingField: 1350
+  <FarHitChance>k__BackingField: 0.1
+  <NearDistance>k__BackingField: 4
   <Speed>k__BackingField: 0.6
   <Height>k__BackingField: 6.5
   <SpawnDistance>k__BackingField: 11
-  <Balloon>k__BackingField: {fileID: 11400000, guid: c3e5e4d25b982d04ba79aa207d23b162, type: 2}
+  <Balloon>k__BackingField: {fileID: 11400000, guid: c55cb03554ee5b9459ceba4c3831303d, type: 2}
   <BalloonCount>k__BackingField: 3
   <ScatterDistance>k__BackingField: 1.8

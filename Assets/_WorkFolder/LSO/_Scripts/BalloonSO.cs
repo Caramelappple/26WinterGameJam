@@ -7,9 +7,9 @@ public sealed class BalloonSO : ScriptableObject
     [field: SerializeField] public int Bounty { get; private set; } = 8;
 
     [field: Header("능력치")]
-    [field: SerializeField] public float Health { get; private set; } = 60f;
+    [field: SerializeField] public float Health { get; private set; } = 180f;
     [field: Tooltip("고공에 있을 때 포탄에 맞을 확률")]
-    [field: SerializeField, Range(0f, 1f)] public float HighHitChance { get; private set; } = 0.3f;
+    [field: SerializeField, Range(0f, 1f)] public float HighHitChance { get; private set; } = 0.1f;
 
     [field: Header("이동")]
     [field: Tooltip("나타나서 자리를 잡을 때까지 걸리는 시간")]

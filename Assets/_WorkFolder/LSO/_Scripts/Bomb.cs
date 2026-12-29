@@ -17,6 +17,7 @@ public sealed class Bomb : MonoBehaviour
                 model.SetActive(false);
                 // 폭탄은 바로 사라지므로 이펙트는 자식으로 두지 않는다
                 Instantiate(explosion, landing, Quaternion.identity, transform.parent);
+                Sfx.Play(SfxId.BombExplosion);
                 onLanded();
             })
             .SetLink(gameObject)

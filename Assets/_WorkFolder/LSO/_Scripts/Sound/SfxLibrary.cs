@@ -8,7 +8,8 @@ public enum SfxId
     Arrow = 0, Cannon = 1, Catapult = 2, EnemyHit = 3, Sink = 4, LighthouseHit = 5,
     Select = 6, RotateLeft = 7, RotateRight = 8, Build = 9, Invalid = 10, Synergy = 11,
     Repair = 12, Coin = 13, Income = 14, Victory = 15, Defeat = 16,
-    MenuHover = 17, MenuClick = 18, Ocean = 19, Wind = 20, Grass = 21
+    MenuHover = 17, MenuClick = 18, Ocean = 19, Wind = 20, Grass = 21, RubbleCrash = 22,
+    AirshipExplosion = 23, BombExplosion = 24
 }
 
 [CreateAssetMenu(menuName = "SO/Audio/SFX Library")]

@@ -94,6 +94,7 @@ public sealed class Airship : Enemy
         shadow.enabled = false;
         // 비행선이 먼저 꺼지므로 이펙트는 자식으로 두지 않는다
         Instantiate(explosion, transform.position, Quaternion.identity, transform.parent);
+        Sfx.Play(SfxId.AirshipExplosion);
         OnBurst?.Invoke(this);
         _isReleased = true;
     }

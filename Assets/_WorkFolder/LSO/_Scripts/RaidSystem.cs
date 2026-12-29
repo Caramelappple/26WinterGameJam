@@ -444,6 +444,7 @@ public sealed class RaidSystem : MonoBehaviour
         RemoveEnemies();
         _clearedWaves += WaveCount;
         _index = 0;
+        Sfx.Play(SfxId.RubbleCrash);
         await stageSystem.Expand();
 
         Plan();

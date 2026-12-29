@@ -104,3 +104,15 @@ MonoBehaviour:
     clips:
     - {fileID: 11400000, guid: 46ab572b68929e61ce1bd094313a0a83, type: 2}
     interval: 0
+  - sound: 23
+    clips:
+    - {fileID: 11400000, guid: b24d80d0855462a4d978b0d6ce6c9aa5, type: 2}
+    interval: 0.5
+  - sound: 24
+    clips:
+    - {fileID: 11400000, guid: bc40bac169bf0444cb8f0bceb8699f96, type: 2}
+    interval: 0.1
+  - sound: 22
+    clips:
+    - {fileID: 11400000, guid: b24d80d0855462a4d978b0d6ce6c9aa5, type: 2}
+    interval: 0

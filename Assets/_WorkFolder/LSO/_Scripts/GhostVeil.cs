@@ -5,11 +5,11 @@ using UnityEngine;
 // 유령선이 포탄을 피할 때 잠깐 투명해지고, 나타나고 사라질 때도 서서히 바뀐다
 public sealed class GhostVeil : MonoBehaviour
 {
-    private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+    private static readonly int AlbedoColor = Shader.PropertyToID("_AlbedoColor");
     private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
     private static readonly int ZWrite = Shader.PropertyToID("_ZWrite");
 
-    [Tooltip("이 아래의 렌더러가 모두 투명해진다. 재질에는 _BaseColor가 있고 투명을 지원해야 한다")]
+    [Tooltip("이 아래의 렌더러가 모두 투명해진다. 재질에는 _AlbedoColor(MK Toon)가 있고 투명을 지원해야 한다")]
     [SerializeField] private Transform model;
     [Tooltip("피할 때 남는 진하기. 1이면 원래 모습")]
     [SerializeField, Range(0f, 1f)] private float fadedAlpha = 0.12f;
@@ -29,7 +29,7 @@ public sealed class GhostVeil : MonoBehaviour
                 // URP가 투명 재질의 깊이 쓰기를 저장할 때 꺼 버려서, 배 안쪽이 비치지 않게 여기서 켠다
                 material.SetFloat(ZWrite, 1f);
                 _materials.Add(material);
-                _colors.Add(material.GetColor(BaseColor));
+                _colors.Add(material.GetColor(AlbedoColor));
                 _glows.Add(material.GetColor(EmissionColor));
             }
         }
@@ -63,7 +63,7 @@ public sealed class GhostVeil : MonoBehaviour
         {
             Color color = _colors[i];
             color.a *= opacity;
-            _materials[i].SetColor(BaseColor, color);
+            _materials[i].SetColor(AlbedoColor, color);
             // 발광은 투명도를 따르지 않아서 같이 줄인다
             _materials[i].SetColor(EmissionColor, _glows[i] * opacity);
         }

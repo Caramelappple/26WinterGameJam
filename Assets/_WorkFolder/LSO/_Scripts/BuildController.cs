@@ -155,10 +155,12 @@ public sealed class BuildController : MonoBehaviour
         _isDragging = false;
     }
 
-    // 우클릭 드래그는 카메라 회전이라 끌었으면 삭제하지 않는다
+    // 우클릭 드래그는 카메라 회전이라 끌었으면 아무것도 하지 않는다
     private void HandleRemoveRelease(InputAction.CallbackContext context)
     {
-        if (_isDragging || !_isHovering) return;
+        if (_isDragging || uiManager.IsOpen) return;
+        // 건물을 고른 상태의 우클릭은 삭제가 아니라 선택 해제다
+        if (TryDeselect() || !_isHovering) return;
 
         _buildSystem.TryRemove(_hovered);
     }
@@ -215,6 +217,9 @@ public sealed class BuildController : MonoBehaviour
     {
         if (_preview)
             Destroy(_preview.gameObject);
+
+        // Destroy는 늦게 처리돼서 비우지 않으면 같은 프레임의 Update가 해제된 미리보기를 다시 쓴다
+        _preview = null;
 
         foreach (Material ghost in _ghosts)
             Destroy(ghost);

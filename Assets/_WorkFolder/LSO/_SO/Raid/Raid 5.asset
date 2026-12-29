@@ -15,6 +15,6 @@ MonoBehaviour:
   <Ship>k__BackingField: {fileID: 11400000, guid: 61fc0dd9533fa1940ad9424f83e0777f, type: 2}
   <SpawnInterval>k__BackingField: 1.4
   <Approach>k__BackingField: 0
-  direction: 2
+  direction: 3
   count: 6
   groups: 

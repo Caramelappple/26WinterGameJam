@@ -486,8 +486,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaidArrow
   raidSystem: {fileID: 5513178824857130456}
-  arrowPrefab: {fileID: 3145503986754843431, guid: 249a9731b6411fe4fbf9ff32dc341257, type: 3}
-  offset: 0.8
+  arrowPrefab: {fileID: 4238854840751525315, guid: 249a9731b6411fe4fbf9ff32dc341257, type: 3}
+  offset: 1.2
   height: 0.05
   swing: 0.3
   swingTime: 0.6

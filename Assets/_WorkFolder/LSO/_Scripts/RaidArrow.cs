@@ -8,7 +8,7 @@ public sealed class RaidArrow : MonoBehaviour
     [SerializeField] private RaidSystem raidSystem;
 
     [Header("화살표")]
-    [SerializeField] private LineRenderer arrowPrefab;
+    [SerializeField] private SpriteRenderer arrowPrefab;
     [Tooltip("배가 멈추는 지점에서 이만큼 더 먼 바다에 둔다")]
     [SerializeField] private float offset = 0.8f;
     [SerializeField] private float height = 0.05f;

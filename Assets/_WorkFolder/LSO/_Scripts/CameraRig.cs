@@ -49,6 +49,9 @@ public sealed class CameraRig : MonoBehaviour
     private float _targetZoom;
     private float _shake;
 
+    //배속과 상관없이 같은 속도로 움직인다
+    private static float DeltaTime => Time.timeScale > 0f ? Time.unscaledDeltaTime : 0f;
+
     private void Awake()
     {
         _targetPosition = transform.position;
@@ -165,7 +168,7 @@ public sealed class CameraRig : MonoBehaviour
     {
         Vector2 movement = moveAction.ReadValue<Vector2>();
         Vector3 direction = Quaternion.Euler(0f, _targetYaw, 0f) * new Vector3(movement.x, 0f, movement.y);
-        _targetPosition += direction * (_targetZoom * 2f * moveSpeed * Time.deltaTime);
+        _targetPosition += direction * (_targetZoom * 2f * moveSpeed * DeltaTime);
         _targetPosition = _center + Vector3.ClampMagnitude(_targetPosition - _center, _radius);
     }
 
@@ -179,7 +182,7 @@ public sealed class CameraRig : MonoBehaviour
 
     private void Follow()
     {
-        float ratio = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
+        float ratio = 1f - Mathf.Exp(-smoothing * DeltaTime);
         transform.position = Vector3.Lerp(transform.position, _targetPosition, ratio);
         _yaw = Mathf.Lerp(_yaw, _targetYaw, ratio);
         transform.rotation = Quaternion.Euler(0f, _yaw, 0f);

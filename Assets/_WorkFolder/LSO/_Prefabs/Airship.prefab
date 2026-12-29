@@ -84,12 +84,8 @@ MonoBehaviour:
   model: {fileID: 7482219213047353346}
   sparks: {fileID: 5497654075340208927}
   flashMaterial: {fileID: 2100000, guid: 27ea52e900a5efe4f9d5037141c438fe, type: 2}
-  popup: {fileID: 11400000, guid: 6ae677263d573214bb7d78967bb29418, type: 2}
-  squash: 0.07
+  squash: 0.035
   sparkCount: 12
-  popupHeight: 2
-  popupSize: 0.8
-  popupColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &2918365841167771735
 GameObject:
   m_ObjectHideFlags: 0

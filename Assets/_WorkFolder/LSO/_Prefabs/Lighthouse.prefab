@@ -5084,12 +5084,8 @@ MonoBehaviour:
   model: {fileID: 3715602839903953581}
   sparks: {fileID: 6007872625280176588}
   flashMaterial: {fileID: 2100000, guid: 21cbd7096bd9d534c80d6429a0b9a994, type: 2}
-  popup: {fileID: 11400000, guid: 6ae677263d573214bb7d78967bb29418, type: 2}
-  squash: 0.15
+  squash: 0.075
   sparkCount: 14
-  popupHeight: 2.1
-  popupSize: 1.1
-  popupColor: {r: 1, g: 0.3, b: 0.25, a: 1}
   shake: 0.09
 --- !u!1001 &1036982619909199055
 PrefabInstance:

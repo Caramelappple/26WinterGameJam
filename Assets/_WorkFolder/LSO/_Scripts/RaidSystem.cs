@@ -13,6 +13,10 @@ public sealed class RaidSystem : MonoBehaviour
     private const float MinMissRadius = 1.2f;
     private const float MaxMissRadius = 2.2f;
     private const float SpreadJitter = 4f;
+    private const int WaveScoreWeight = 200;
+    private const int HealthScoreWeight = 30;
+    private const int SynergyScoreWeight = 25;
+    private const int GoldScoreWeight = 1;
 
     [Header("연결")]
     [SerializeField] private Island island;
@@ -218,10 +222,18 @@ public sealed class RaidSystem : MonoBehaviour
         else
         {
             IsWon = true;
-            clearChannel.Raise(Mathf.CeilToInt(lighthouse.Health.CurrentHealth));
+            clearChannel.Raise(CalculateScore());
         }
 
         OnChanged?.Invoke();
+    }
+
+    private int CalculateScore()
+    {
+        int reachedWave = _index + 1;
+        int healthScore = Mathf.RoundToInt(lighthouse.Health.CurrentHealth * HealthScoreWeight);
+        return reachedWave * WaveScoreWeight + healthScore
+            + economy.Links.Count * SynergyScoreWeight + economy.Coins * GoldScoreWeight;
     }
 
     private void EndBattle()
@@ -281,7 +293,7 @@ public sealed class RaidSystem : MonoBehaviour
                 tentacle.enabled = false;
         }
 
-        failChannel.Raise(0);
+        failChannel.Raise(CalculateScore());
         OnChanged?.Invoke();
     }
 }

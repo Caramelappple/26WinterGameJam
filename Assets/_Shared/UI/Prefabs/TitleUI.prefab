@@ -306,6 +306,7 @@ GameObject:
   - component: {fileID: 5430350959439979532}
   - component: {fileID: 2337725172007997815}
   - component: {fileID: 1488683255502756482}
+  - component: {fileID: 3061958274410596127}
   m_Layer: 5
   m_Name: LoadGame Button
   m_TagString: Untagged
@@ -431,6 +432,21 @@ MonoBehaviour:
   hoverScale: 1
   hoverClip: {fileID: 0}
   clickClip: {fileID: 0}
+--- !u!114 &3061958274410596127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2876326174111028551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6409034428de292468f0bb9e8562b74f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectTint
+  icon: {fileID: 7141706561470553725}
+  normalColor: {r: 1, g: 1, b: 1, a: 0.65}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!225 &1488683255502756482
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1981,19 +1997,42 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 799553797679573836, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5126449065214755349}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4127309856120443901}
   m_SourcePrefab: {fileID: 100100000, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
 --- !u!224 &2965482335442639791 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 799553797679573836, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
   m_PrefabInstance: {fileID: 2467717001192173795}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2635427093523674301 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+  m_PrefabInstance: {fileID: 2467717001192173795}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4127309856120443901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2635427093523674301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6409034428de292468f0bb9e8562b74f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectTint
+  icon: {fileID: 4841390223100453464}
+  normalColor: {r: 1, g: 1, b: 1, a: 0.65}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &6126633306161249984 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8590962642427907619, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
   m_PrefabInstance: {fileID: 2467717001192173795}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2635427093523674301}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -2647,14 +2686,37 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 799553797679573836, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3439648234473165589}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5820146739208817355}
   m_SourcePrefab: {fileID: 100100000, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+--- !u!1 &8670708446374953501 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+  m_PrefabInstance: {fileID: 9149473960268908099}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5820146739208817355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670708446374953501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6409034428de292468f0bb9e8562b74f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectTint
+  icon: {fileID: 8777363058754439973}
+  normalColor: {r: 1, g: 1, b: 1, a: 0.65}
+  selectedColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &702646302631184480 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8590962642427907619, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
   m_PrefabInstance: {fileID: 9149473960268908099}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 8670708446374953501}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}

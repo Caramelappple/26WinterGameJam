@@ -14,7 +14,6 @@ public sealed class BuildHud : MonoBehaviour
     private const float ArrowTime = 0.5f;
     private const float HiddenIconAlpha = 0.35f;
     private const float IconFadeTime = 0.1f;
-    private const string EffectColor = "#4FE3E6";
 
     [Header("연결")]
     [SerializeField] private Economy economy;
@@ -304,6 +303,7 @@ public sealed class BuildHud : MonoBehaviour
         _text.Append($"{_selected.BuildingName}\n");
         WriteStats(_selected, new BuildingStats(_selected.Income, _selected.Range, _selected.Damage, _selected.Delay, 0f));
         WriteDescription(_selected);
+        WriteSynergies(_selected);
     }
 
     private void WriteLighthouse()
@@ -319,26 +319,44 @@ public sealed class BuildHud : MonoBehaviour
         _text.Append($"{building.Source.BuildingName} · {building.Tile.Terrain.TerrainName}\n");
         WriteStats(building.Source, economy.GetStats(building));
         WriteDescription(building.Source);
-
-        if (building == _picked)
-            WriteRanges(building.Source);
+        WriteSynergies(building.Source, showRange: building == _picked);
     }
 
-    private void WriteRanges(BuildingSO source)
+    private void WriteSynergies(BuildingSO source, bool showRange = false, bool showNewConnections = false)
     {
         foreach (SynergySO synergy in economy.Synergies)
         {
-            if (!synergy.HasRange(source)) continue;
+            // 시너지는 효과를 주는 건물에 표시하고, 주는 쪽이 공격 시설 전체면 받는 건물에 표시한다.
+            BuildingSO owner = synergy.AnyGiver ? synergy.Receiver : synergy.Giver;
+            if (owner != source) continue;
 
             string color = ColorUtility.ToHtmlStringRGB(synergy.Color);
-            _text.Append($"\n<color=#{color}>{synergy.Title}: {synergy.Label} (범위 {synergy.Radius:0.#})</color>");
+            _text.Append($"\n<color=#{color}>{synergy.Label}");
+            if (showRange)
+                _text.Append($" (범위 {synergy.Radius:0.#})");
+            if (synergy.Limit > 1)
+                _text.Append($" (최대 {synergy.Limit}기)");
+            if (showNewConnections)
+            {
+                int connections = 0;
+                foreach (SynergyLink link in _added)
+                {
+                    if (link.Synergy == synergy)
+                        connections++;
+                }
+
+                if (connections > 1)
+                    _text.Append($" (연결 {connections}개)");
+            }
+
+            _text.Append("</color>");
         }
     }
 
     private void WriteDescription(BuildingSO source)
     {
         if (!string.IsNullOrEmpty(source.Description))
-            _text.Append($"\n<color={EffectColor}>{source.Description}</color>");
+            _text.Append($"\n{source.Description}");
     }
 
     private void WritePreview()
@@ -352,30 +370,20 @@ public sealed class BuildHud : MonoBehaviour
             return;
         }
 
-        BuildingStats stats = economy.Preview(_selected, _hovered, _added, out int gain);
-        _text.Append($"하루 수입 +{gain}");
-
-        foreach (SynergyLink link in _added)
-        {
-            string color = ColorUtility.ToHtmlStringRGB(link.Synergy.Color);
-            _text.Append($"\n<color=#{color}>{link.Synergy.Title}: {link.Synergy.Label}</color>");
-        }
-
-        if (_selected.IsAttacker)
-        {
-            _text.Append('\n');
-            WriteStats(_selected, stats);
-        }
-
-        if (_added.Count == 0)
-            WriteDescription(_selected);
+        BuildingStats stats = economy.Preview(_selected, _hovered, _added, out _);
+        WriteStats(_selected, stats);
+        WriteDescription(_selected);
+        WriteSynergies(_selected, showNewConnections: true);
     }
 
     private void WriteStats(BuildingSO source, BuildingStats stats)
     {
         if (!source.IsAttacker)
         {
-            _text.Append($"하루 수입 +{stats.Income}");
+            _text.Append($"하루 수입 {stats.Income:+0;-0;+0}");
+            int synergyIncome = stats.Income - source.Income;
+            if (synergyIncome != 0)
+                _text.Append($" (시너지 {synergyIncome:+0;-0})");
             return;
         }
 

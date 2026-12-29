@@ -5,6 +5,10 @@ using UnityEngine;
 
 public sealed class Shot : MonoBehaviour, IPoolable
 {
+    private const int GroundSamples = 16;
+    private const float GroundClearance = 0.25f;
+    private const float MaxArcRatio = 1.5f;
+
     [SerializeField] private PoolItemSO item;
     [SerializeField] private float speed = 10f;
     [SerializeField] private float aimHeight = 0.3f;
@@ -19,6 +23,7 @@ public sealed class Shot : MonoBehaviour, IPoolable
     //포물선 높이를 뺀 직선 위의 위치
     private Vector3 _line;
     private Vector3 _point;
+    private float _arc;
     private bool _isMiss;
 
     public PoolItemSO Item => item;
@@ -61,7 +66,9 @@ public sealed class Shot : MonoBehaviour, IPoolable
         _damage = damage;
         _onHit = onHit;
         _isMiss = false;
-        Face(GetDirection(target.transform.position + Vector3.up * aimHeight));
+        Vector3 aim = target.transform.position + Vector3.up * aimHeight;
+        _arc = GetArcRatio(from, aim);
+        Face(GetDirection(aim));
     }
 
     // 빗나간 포탄은 바다에 떨어지고 피해가 없다
@@ -72,7 +79,27 @@ public sealed class Shot : MonoBehaviour, IPoolable
         _line = from;
         _point = point;
         _isMiss = true;
+        _arc = GetArcRatio(from, point);
         Face(GetDirection(point));
+    }
+
+    //경로 위의 지형을 모두 넘는 포물선 높이
+    private float GetArcRatio(Vector3 from, Vector3 to)
+    {
+        Terrain ground = Terrain.activeTerrain;
+        if (!ground) return arcRatio;
+
+        float ratio = arcRatio;
+        float distance = Vector3.Distance(from, to);
+        for (int i = 1; i < GroundSamples; i++)
+        {
+            float t = (float)i / GroundSamples;
+            Vector3 point = Vector3.Lerp(from, to, t);
+            float top = ground.SampleHeight(point) + ground.transform.position.y + GroundClearance;
+            ratio = Mathf.Max(ratio, (top - point.y) / (4f * distance * t * (1f - t)));
+        }
+
+        return Mathf.Min(ratio, MaxArcRatio);
     }
 
     private void FlyPast()
@@ -97,7 +124,7 @@ public sealed class Shot : MonoBehaviour, IPoolable
         }
 
         float total = passed + left;
-        float height = 4f * arcRatio * passed * left / total;
+        float height = 4f * _arc * passed * left / total;
         transform.position = _line + Vector3.up * height;
         return false;
     }
@@ -107,7 +134,7 @@ public sealed class Shot : MonoBehaviour, IPoolable
     {
         float passed = Vector3.Distance(_from, _line);
         float left = Vector3.Distance(_line, aim);
-        float slope = 4f * arcRatio * (left - passed) / (passed + left);
+        float slope = 4f * _arc * (left - passed) / (passed + left);
         return (aim - _line).normalized + Vector3.up * slope;
     }
 

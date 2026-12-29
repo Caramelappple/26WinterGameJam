@@ -230,6 +230,7 @@ GameObject:
   - component: {fileID: 3511589889701219756}
   - component: {fileID: 3886847018414987812}
   - component: {fileID: 5513178824857130456}
+  - component: {fileID: 3675237308672874029}
   m_Layer: 0
   m_Name: Build System
   m_TagString: Untagged
@@ -472,6 +473,24 @@ MonoBehaviour:
   cannonball: {fileID: 11400000, guid: 2ffc203dd1c72e749abbe40e82203756, type: 2}
   clearChannel: {fileID: 11400000, guid: 0c1edf28b3576c94b8d387d9c6056715, type: 2}
   failChannel: {fileID: 11400000, guid: 996101d00b96de042b9b323c55c3b8e9, type: 2}
+--- !u!114 &3675237308672874029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7501002852755056999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ceecbd6e26a8a64194de184ef4587d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RaidArrow
+  raidSystem: {fileID: 5513178824857130456}
+  arrowPrefab: {fileID: 3145503986754843431, guid: 249a9731b6411fe4fbf9ff32dc341257, type: 3}
+  offset: 0.8
+  height: 0.05
+  swing: 0.3
+  swingTime: 0.6
 --- !u!1001 &58337473439824969
 PrefabInstance:
   m_ObjectHideFlags: 0

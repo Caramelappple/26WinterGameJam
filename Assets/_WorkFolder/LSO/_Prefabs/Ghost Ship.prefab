@@ -300,13 +300,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2187183073974774155, guid: 81f101ba82ba77046b76300b7d676c4a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8914287129723286012}
   m_SourcePrefab: {fileID: 100100000, guid: 81f101ba82ba77046b76300b7d676c4a, type: 3}
 --- !u!4 &5431584819627472738 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 81f101ba82ba77046b76300b7d676c4a, type: 3}
   m_PrefabInstance: {fileID: 5542353208492544137}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5958274994427574530 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2187183073974774155, guid: 81f101ba82ba77046b76300b7d676c4a, type: 3}
+  m_PrefabInstance: {fileID: 5542353208492544137}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8914287129723286012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5958274994427574530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 190b7f76bb0c92149855ce401c724c63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipWheel
+  minTurn: 60
+  maxTurn: 300
+  turnSpeed: 150
+  maxPause: 0.5
 --- !u!1001 &5876277686513516528
 PrefabInstance:
   m_ObjectHideFlags: 0

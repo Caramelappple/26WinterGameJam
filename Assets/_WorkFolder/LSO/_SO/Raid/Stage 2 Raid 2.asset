@@ -16,5 +16,10 @@ MonoBehaviour:
   <SpawnInterval>k__BackingField: 1.4
   <Approach>k__BackingField: 0
   direction: 1
-  count: 4
+  count: 0
   groups: 
+  <Balloon>k__BackingField: {fileID: 11400000, guid: c55cb03554ee5b9459ceba4c3831303d, type: 2}
+  <BalloonCount>k__BackingField: 2
+  <BalloonInterval>k__BackingField: 2
+  <Notice>k__BackingField: "\uC5F4\uAE30\uAD6C\uB294 \uB4F1\uB300 \uADFC\uCC98\uC5D0\uC11C
+    \uB0B4\uB824\uC635\uB2C8\uB2E4. \uACE0\uACF5 \uBA85\uC911\uB960 30%"

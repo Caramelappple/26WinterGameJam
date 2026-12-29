@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17596a1dbdc21f24d9019df7c27817cc, type: 3}
+  m_Name: Airship
+  m_EditorClassIdentifier: Assembly-CSharp::AirshipSO
+  <Prefab>k__BackingField: {fileID: 7838398829824979983, guid: 76c610c0591f2c844a39568744cc8dee, type: 3}
+  <Bounty>k__BackingField: 30
+  <Health>k__BackingField: 450
+  <Speed>k__BackingField: 0.6
+  <Height>k__BackingField: 6.5
+  <SpawnDistance>k__BackingField: 11
+  <Balloon>k__BackingField: {fileID: 11400000, guid: c3e5e4d25b982d04ba79aa207d23b162, type: 2}
+  <BalloonCount>k__BackingField: 3
+  <ScatterDistance>k__BackingField: 1.8

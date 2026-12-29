@@ -17,14 +17,19 @@ MonoBehaviour:
   <Icon>k__BackingField: {fileID: 21300000, guid: e00b2b4bb04e0654bbb0559694ea48c7, type: 3}
   <Description>k__BackingField: "\uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uBC30\uC640 \uC8FC\uBCC0
     \uD568\uC120\uC5D0 \uD53C\uD574"
+  <DebrisColors>k__BackingField:
+  - {r: 0.9058824, g: 0.8705882, b: 0.7529412, a: 1}
+  - {r: 0.6901961, g: 0.5137255, b: 0.3372549, a: 1}
+  - {r: 0.4980392, g: 0.3411765, b: 0.2078431, a: 1}
+  - {r: 0.7215686, g: 0.7254902, b: 0.6352941, a: 1}
   <Cost>k__BackingField: 42
   <Income>k__BackingField: 0
-  <Range>k__BackingField: 5.2
-  <Damage>k__BackingField: 18
+  <Range>k__BackingField: 5.8
+  <Damage>k__BackingField: 25
   <Delay>k__BackingField: 2.2
   <Priority>k__BackingField: 0
   <SplashRadius>k__BackingField: 1.8
-  <SplashDamage>k__BackingField: 12
+  <SplashDamage>k__BackingField: 16
   maxSlope: 0.4
   terrains:
   - {fileID: 11400000, guid: cc9587a60365d024e9a8d4b6034c9031, type: 2}

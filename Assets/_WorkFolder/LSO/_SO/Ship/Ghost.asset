@@ -19,10 +19,10 @@ MonoBehaviour:
   <Damage>k__BackingField: 4
   <Accuracy>k__BackingField: 1
   <DodgeChance>k__BackingField: 0.3
-  <MoveSpeed>k__BackingField: 4
+  <MoveSpeed>k__BackingField: 2.6
   <SpawnDistance>k__BackingField: 7
   <AnchorDistance>k__BackingField: 1.5
-  <HalfSize>k__BackingField: {x: 0.7, y: 1.7}
+  <HalfSize>k__BackingField: {x: 0.91, y: 2.21}
   <AngleSpread>k__BackingField: 35
   <FireLead>k__BackingField: 0
   <MinFirstDelay>k__BackingField: 0.2

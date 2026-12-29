@@ -1,10 +1,9 @@
 using System;
-using CombatSystem;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-[RequireComponent(typeof(HealthComponent), typeof(ShipMotion))]
-public sealed class Ship : MonoBehaviour
+[RequireComponent(typeof(ShipMotion))]
+public sealed class Ship : Enemy
 {
     [Tooltip("번갈아 쏘는 포구. 비우면 배 위에서 쏜다")]
     [SerializeField] private Transform[] muzzles;
@@ -13,26 +12,20 @@ public sealed class Ship : MonoBehaviour
     private Vector3 _anchor;
     private float _cooldown;
     private int _muzzle;
-    private bool _isForgeHit;
     private GhostVeil _veil;
     private ShipMotion _motion;
 
     public event Action<Ship> OnFired;
-    public event Action<Ship> OnSunk;
 
     public ShipSO Source { get; private set; }
-    public HealthComponent Health { get; private set; }
+    public override int Bounty => Source.Bounty;
 
-    private void Awake()
+    protected override void Awake()
     {
-        Health = GetComponent<HealthComponent>();
+        base.Awake();
         _motion = GetComponent<ShipMotion>();
         TryGetComponent(out _veil);
     }
-
-    private void OnEnable() => Health.OnDead += HandleDead;
-
-    private void OnDisable() => Health.OnDead -= HandleDead;
 
     private void Update()
     {
@@ -70,7 +63,7 @@ public sealed class Ship : MonoBehaviour
     }
 
     // 피하면 투명해지고 그 포탄은 그대로 지나간다
-    public bool TryDodge()
+    public override bool TryDodge()
     {
         if (Random.value >= Source.DodgeChance) return false;
 
@@ -78,21 +71,8 @@ public sealed class Ship : MonoBehaviour
         return true;
     }
 
-    // 대장간의 추가 피해는 배 한 척에 한 번만 들어간다
-    public bool TryTakeForgeHit()
+    protected override void Die()
     {
-        if (_isForgeHit) return false;
-
-        _isForgeHit = true;
-        return true;
-    }
-
-    private void HandleDead()
-    {
-        OnSunk?.Invoke(this);
-
-        // 가라앉는 동안에는 움직이거나 공격하지 않는다
-        enabled = false;
         if (TryGetComponent(out Tentacle tentacle))
             tentacle.enabled = false;
 

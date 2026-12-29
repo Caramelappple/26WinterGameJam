@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 7048748723555338}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.39519995, y: 0.051999997, z: 0.13519998}
+  m_LocalPosition: {x: 0.5138, y: 0.0676, z: 0.1758}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -99,7 +99,7 @@ MonoBehaviour:
   muzzles:
   - {fileID: 1230113856062415979}
   - {fileID: 6985301666390054615}
-  muzzleHeight: 0.4
+  muzzleHeight: 0.52
 --- !u!114 &4503596658885928695
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -115,10 +115,10 @@ MonoBehaviour:
   model: {fileID: 5304127030433662783}
   spray: {fileID: 47082033008193292}
   riseTime: 1.2
-  riseDepth: 1.5
+  riseDepth: 1.95
   risePitch: 30
   sinkTime: 2.4
-  sinkDepth: 1.6
+  sinkDepth: 2.08
   sinkPitch: 70
   sinkRoll: 115
   sprayRate: 60
@@ -147,7 +147,7 @@ Transform:
   m_GameObject: {fileID: 5032994145544641938}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.39519995, y: 0.051999997, z: 0.13519998}
+  m_LocalPosition: {x: -0.5138, y: 0.0676, z: 0.1758}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -179,7 +179,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.52, y: 0.52, z: 0.52}
+  m_LocalScale: {x: 0.676, y: 0.676, z: 0.676}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2649241388503438982}

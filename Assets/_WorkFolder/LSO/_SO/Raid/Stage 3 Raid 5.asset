@@ -18,3 +18,8 @@ MonoBehaviour:
   direction: 0
   count: 0
   groups: 0100000001000000
+  <Balloon>k__BackingField: {fileID: 11400000, guid: c55cb03554ee5b9459ceba4c3831303d, type: 2}
+  <BalloonCount>k__BackingField: 4
+  <BalloonInterval>k__BackingField: 2
+  <Airship>k__BackingField: {fileID: 11400000, guid: 34306c6069fee32428a056d22b78cb01, type: 2}
+  <Notice>k__BackingField: 

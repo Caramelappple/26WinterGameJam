@@ -433,7 +433,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageSystem
   ground: {fileID: 1377715120942317260}
   island: {fileID: 320883366}
-  lighthouse: {fileID: 2005272013}
   grass: {fileID: 4988369573378949405}
   cameraRig: {fileID: 1053925408936454272}
   lift: {fileID: 1915012330}
@@ -1231,6 +1230,10 @@ PrefabInstance:
       propertyPath: island
       value: 
       objectReference: {fileID: 320883366}
+    - target: {fileID: 5513178824857130456, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
+      propertyPath: cameraRig
+      value: 
+      objectReference: {fileID: 1053925408936454272}
     - target: {fileID: 5513178824857130456, guid: 35fd3caf9553b1547ada672a9a39e668, type: 3}
       propertyPath: lighthouse
       value: 

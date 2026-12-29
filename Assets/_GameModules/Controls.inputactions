@@ -731,6 +731,15 @@
                     "initialStateCheck": true
                 },
                 {
+                    "name": "SkipStage",
+                    "type": "Button",
+                    "id": "5e0b7c3a-2f64-4d1b-9a87-1c6d3e8f4b20",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "RotateLeft",
                     "type": "Button",
                     "id": "ca66d592-05e7-4b00-a168-ea38ccd29ba4",
@@ -750,6 +759,17 @@
                 }
             ],
             "bindings": [
+                {
+                    "name": "",
+                    "id": "a3d9f1c6-7b52-4e08-8c1d-60f2b94e7a15",
+                    "path": "<Keyboard>/f9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "SkipStage",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
                 {
                     "name": "",
                     "id": "c39bec95-c93f-4bb6-8414-a21077ef090f",

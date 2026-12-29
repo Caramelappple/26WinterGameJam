@@ -227,8 +227,22 @@ public sealed class BuildHud : MonoBehaviour
         else
             _arrowTween?.Goto(ArrowTime * 0.5f);
 
-        RaidSO raid = raidSystem.NextRaid;
-        raidLabel.text = isReady ? $"{GetWhereText()} {raid.ShipCount}{raid.Ship.Unit}" : "";
+        raidLabel.text = isReady ? GetEnemyText(raidSystem.NextRaid) : "";
+    }
+
+    private string GetEnemyText(RaidSO raid)
+    {
+        string ships = raid.ShipCount > 0 ? $"{GetWhereText()} {raid.ShipCount}{raid.Ship.Unit}" : "";
+        if (!raid.HasAir) return ships;
+
+        string air = $"{GetDirectionName(raidSystem.BalloonDirection)}쪽";
+        if (raid.BalloonCount > 0)
+            air += $" 열기구 {raid.BalloonCount}대";
+        if (raid.Airship)
+            air += " 비행선 1대";
+
+        string separator = raid.Airship ? "\n" : " · ";
+        return raid.ShipCount > 0 ? $"{ships}{separator}{air}" : air;
     }
 
     private string GetWhereText()

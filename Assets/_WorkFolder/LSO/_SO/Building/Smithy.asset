@@ -17,6 +17,11 @@ MonoBehaviour:
   <Icon>k__BackingField: {fileID: 21300000, guid: 14dc806b71f9cbc45aaafa47ec117904, type: 3}
   <Description>k__BackingField: "\uD3C9\uC9C0\xB7\uAD6C\uB989\nMarket, Smithy, \uACF5\uACA9
     \uC2DC\uC124\uC774 \uC77C\uC9C1\uC120\uC774\uBA74\n\uCCAB \uD0C0\uACA9 +8"
+  <DebrisColors>k__BackingField:
+  - {r: 0.2901961, g: 0.3176471, b: 0.3098039, a: 1}
+  - {r: 0.6235294, g: 0.3176471, b: 0.2352941, a: 1}
+  - {r: 0.4980392, g: 0.3411765, b: 0.2078431, a: 1}
+  - {r: 0.4196078, g: 0.454902, b: 0.4392157, a: 1}
   <Cost>k__BackingField: 22
   <Income>k__BackingField: 0
   <Range>k__BackingField: 0

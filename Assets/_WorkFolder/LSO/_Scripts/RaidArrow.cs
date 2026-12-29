@@ -15,22 +15,31 @@ public sealed class RaidArrow : MonoBehaviour
     [SerializeField] private float swing = 0.3f;
     [SerializeField] private float swingTime = 0.6f;
 
+    [Header("열기구 화살표")]
+    [SerializeField] private Color balloonColor = new(1f, 0.6f, 0.2f, 0.9f);
+    [Tooltip("해안에서 이만큼 먼 바다에 둔다")]
+    [SerializeField] private float balloonOffset = 3.4f;
+
     private readonly Transform[] _pivots = new Transform[4];
+    private Transform _balloonPivot;
 
     private void Awake()
     {
         for (int i = 0; i < _pivots.Length; i++)
-            _pivots[i] = CreateArrow();
+            _pivots[i] = CreateArrow(arrowPrefab.color);
+
+        _balloonPivot = CreateArrow(balloonColor);
     }
 
-    private Transform CreateArrow()
+    private Transform CreateArrow(Color color)
     {
         Transform pivot = new GameObject("Raid Arrow Pivot").transform;
         pivot.SetParent(transform);
         pivot.gameObject.SetActive(false);
 
-        Transform arrow = Instantiate(arrowPrefab, pivot).transform;
-        arrow.DOLocalMoveZ(swing, swingTime)
+        SpriteRenderer arrow = Instantiate(arrowPrefab, pivot);
+        arrow.color = color;
+        arrow.transform.DOLocalMoveZ(swing, swingTime)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo)
             .SetLink(arrow.gameObject);
@@ -64,5 +73,17 @@ public sealed class RaidArrow : MonoBehaviour
                 + direction * offset + Vector3.up * height;
             _pivots[i].SetPositionAndRotation(position, Quaternion.LookRotation(direction));
         }
+
+        RefreshBalloon(isReady && raidSystem.NextRaid.HasAir);
+    }
+
+    private void RefreshBalloon(bool isShown)
+    {
+        _balloonPivot.gameObject.SetActive(isShown);
+        if (!isShown) return;
+
+        Vector3 direction = RaidSystem.GetHeading((int)raidSystem.BalloonDirection * 90f);
+        Vector3 position = raidSystem.GetCoast(direction) + direction * balloonOffset + Vector3.up * height;
+        _balloonPivot.SetPositionAndRotation(position, Quaternion.LookRotation(direction));
     }
 }

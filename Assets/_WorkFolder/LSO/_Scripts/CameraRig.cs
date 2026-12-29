@@ -7,6 +7,9 @@ public sealed class CameraRig : MonoBehaviour
     private const float ZoomStep = 0.12f;
     private const float TopPitch = 90f;
     private const float DragThreshold = 8f;
+    private const float ShakeStrength = 0.15f;
+    private const float ShakeTime = 0.3f;
+    private const float HiddenMargin = 3f;
 
     [Header("입력")]
     [SerializeField] private InputAction moveAction;
@@ -44,6 +47,7 @@ public sealed class CameraRig : MonoBehaviour
     private float _baseZoom;
     private float _startZoom;
     private float _targetZoom;
+    private float _shake;
 
     private void Awake()
     {
@@ -98,6 +102,19 @@ public sealed class CameraRig : MonoBehaviour
         _radius = Mathf.Max(max.x - min.x, max.y - min.y) * 0.5f;
         _startZoom = _baseZoom * Mathf.Max(1f, _radius / framedRadius);
         _targetZoom = _startZoom;
+    }
+
+    public void Shake() => _shake = ShakeStrength;
+
+    //그 자리에서 화면에 안 보이게 되는 높이
+    public float GetHiddenHeight(Vector3 position)
+    {
+        Transform eye = view.transform;
+        Vector3 offset = position - eye.position;
+        float above = (view.orthographicSize + HiddenMargin - Vector3.Dot(offset, eye.up)) / Mathf.Max(eye.up.y, 0.01f);
+        //위에서 내려다볼 때는 카메라보다 높으면 안 보인다
+        float behind = (HiddenMargin + Vector3.Dot(offset, eye.forward)) / -eye.forward.y;
+        return Mathf.Min(above, behind);
     }
 
     private void Update()
@@ -168,7 +185,9 @@ public sealed class CameraRig : MonoBehaviour
         _targetPitch = Mathf.Max(_targetPitch, Mathf.Atan(_targetZoom / distance) * Mathf.Rad2Deg);
         _pitch = Mathf.Lerp(_pitch, _targetPitch, ratio);
         Quaternion tilt = Quaternion.Euler(_pitch, 0f, 0f);
-        view.transform.SetLocalPositionAndRotation(tilt * Vector3.back * distance, tilt);
+        _shake = Mathf.MoveTowards(_shake, 0f, ShakeStrength / ShakeTime * Time.deltaTime);
+        Vector3 offset = Random.insideUnitCircle * _shake;
+        view.transform.SetLocalPositionAndRotation(tilt * (Vector3.back * distance + offset), tilt);
         view.orthographicSize = Mathf.Lerp(view.orthographicSize, _targetZoom, ratio);
     }
 }

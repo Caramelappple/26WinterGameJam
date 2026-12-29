@@ -15,6 +15,8 @@ public sealed class BuildingSO : ScriptableObject
     [field: SerializeField] public Building Prefab { get; private set; }
     [field: SerializeField] public Sprite Icon { get; private set; }
     [field: SerializeField, TextArea] public string Description { get; private set; }
+    [field: Tooltip("무너질 때 흩어지는 파편 색")]
+    [field: SerializeField] public Color[] DebrisColors { get; private set; }
 
     [field: Header("경제")]
     [field: SerializeField] public int Cost { get; private set; }
@@ -26,6 +28,8 @@ public sealed class BuildingSO : ScriptableObject
     [field: SerializeField] public float Damage { get; private set; }
     [field: SerializeField] public float Delay { get; private set; }
     [field: SerializeField] public TargetPriority Priority { get; private set; }
+    [field: Tooltip("켜면 열기구와 비행선만 쏘고 고공에서도 빗나가지 않는다")]
+    [field: SerializeField] public bool AirOnly { get; private set; }
     [field: Tooltip("0이면 광역 피해가 없다")]
     [field: SerializeField] public float SplashRadius { get; private set; }
     [field: SerializeField] public float SplashDamage { get; private set; }

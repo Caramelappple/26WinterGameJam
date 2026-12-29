@@ -791,6 +791,10 @@ PrefabInstance:
       propertyPath: gameScene
       value: Island
       objectReference: {fileID: 0}
+    - target: {fileID: 7952962450428701358, guid: 89412552bf0f5d049aaf235b94b1cfed, type: 3}
+      propertyPath: introScene
+      value: Intro
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

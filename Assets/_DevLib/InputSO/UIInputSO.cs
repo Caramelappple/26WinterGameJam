@@ -16,6 +16,7 @@ namespace DevLib.InputSO
         public event System.Action<Vector2> OnPointerMove;
         public event System.Action<float> OnKeyPressRotate;
         public event System.Action OnKeyPressSkipStage;
+        public event System.Action OnKeyHoldSkip;
 
         private Controls _controls;
 
@@ -76,6 +77,12 @@ namespace DevLib.InputSO
         {
             if (context.performed)
                 OnKeyPressSkipStage?.Invoke();
+        }
+
+        public void OnSkipHold(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnKeyHoldSkip?.Invoke();
         }
 
         public void OnRotateLeft(InputAction.CallbackContext context)

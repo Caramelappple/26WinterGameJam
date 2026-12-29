@@ -731,6 +731,15 @@
                     "initialStateCheck": true
                 },
                 {
+                    "name": "SkipHold",
+                    "type": "Button",
+                    "id": "c7e12008-22fd-433a-bad1-a95df23e1b76",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "Hold(duration=1)",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "SkipStage",
                     "type": "Button",
                     "id": "5e0b7c3a-2f64-4d1b-9a87-1c6d3e8f4b20",
@@ -759,6 +768,61 @@
                 }
             ],
             "bindings": [
+                {
+                    "name": "",
+                    "id": "a6391b99-f379-431e-838a-53395fb801b5",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SkipHold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e5ba7b61-593d-45e3-8566-44da9b29fc37",
+                    "path": "<Keyboard>/enter",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SkipHold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b9d447cd-7d67-40a8-95fc-76766fb9ba3e",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SkipHold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "77185530-fe20-4941-84b8-461f7a09078e",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "SkipHold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3cece159-82f7-48d6-ab6c-96bc0dd75b87",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "SkipHold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
                 {
                     "name": "",
                     "id": "a3d9f1c6-7b52-4e08-8c1d-60f2b94e7a15",

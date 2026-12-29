@@ -15,6 +15,8 @@ namespace UI
         [Header("씬")]
         [SerializeField] private StringEventChannelSO loadChannel;
         [SerializeField] private string gameScene;
+        [Tooltip("새 게임일 때만 거쳐 가는 씬. 비우면 바로 게임 씬을 부른다")]
+        [SerializeField] private string introScene;
 
         [Header("패널")]
         [SerializeField] private UIManager manager;
@@ -103,7 +105,7 @@ namespace UI
         private void StartNew()
         {
             SaveStorage.Delete();
-            loadChannel.Raise(gameScene);
+            loadChannel.Raise(string.IsNullOrEmpty(introScene) ? gameScene : introScene);
         }
 
         private void HandleSettings() => OpenPanel(settingsPanel);

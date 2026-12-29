@@ -817,6 +817,15 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": true
                 },
                 {
+                    ""name"": ""SkipHold"",
+                    ""type"": ""Button"",
+                    ""id"": ""c7e12008-22fd-433a-bad1-a95df23e1b76"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": ""Hold(duration=1)"",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""SkipStage"",
                     ""type"": ""Button"",
                     ""id"": ""5e0b7c3a-2f64-4d1b-9a87-1c6d3e8f4b20"",
@@ -845,6 +854,61 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                 }
             ],
             ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""a6391b99-f379-431e-838a-53395fb801b5"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""SkipHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e5ba7b61-593d-45e3-8566-44da9b29fc37"",
+                    ""path"": ""<Keyboard>/enter"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""SkipHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b9d447cd-7d67-40a8-95fc-76766fb9ba3e"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""SkipHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""77185530-fe20-4941-84b8-461f7a09078e"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""SkipHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3cece159-82f7-48d6-ab6c-96bc0dd75b87"",
+                    ""path"": ""<Gamepad>/buttonSouth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""SkipHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
                 {
                     ""name"": """",
                     ""id"": ""a3d9f1c6-7b52-4e08-8c1d-60f2b94e7a15"",
@@ -1377,6 +1441,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         m_Shortcut_Submit = m_Shortcut.FindAction("Submit", throwIfNotFound: true);
         m_Shortcut_Point = m_Shortcut.FindAction("Point", throwIfNotFound: true);
         m_Shortcut_Click = m_Shortcut.FindAction("Click", throwIfNotFound: true);
+        m_Shortcut_SkipHold = m_Shortcut.FindAction("SkipHold", throwIfNotFound: true);
         m_Shortcut_SkipStage = m_Shortcut.FindAction("SkipStage", throwIfNotFound: true);
         m_Shortcut_RotateLeft = m_Shortcut.FindAction("RotateLeft", throwIfNotFound: true);
         m_Shortcut_RotateRight = m_Shortcut.FindAction("RotateRight", throwIfNotFound: true);
@@ -1772,6 +1837,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Shortcut_Submit;
     private readonly InputAction m_Shortcut_Point;
     private readonly InputAction m_Shortcut_Click;
+    private readonly InputAction m_Shortcut_SkipHold;
     private readonly InputAction m_Shortcut_SkipStage;
     private readonly InputAction m_Shortcut_RotateLeft;
     private readonly InputAction m_Shortcut_RotateRight;
@@ -1818,6 +1884,10 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Shortcut/Click".
         /// </summary>
         public InputAction @Click => m_Wrapper.m_Shortcut_Click;
+        /// <summary>
+        /// Provides access to the underlying input action "Shortcut/SkipHold".
+        /// </summary>
+        public InputAction @SkipHold => m_Wrapper.m_Shortcut_SkipHold;
         /// <summary>
         /// Provides access to the underlying input action "Shortcut/SkipStage".
         /// </summary>
@@ -1880,6 +1950,9 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @Click.started += instance.OnClick;
             @Click.performed += instance.OnClick;
             @Click.canceled += instance.OnClick;
+            @SkipHold.started += instance.OnSkipHold;
+            @SkipHold.performed += instance.OnSkipHold;
+            @SkipHold.canceled += instance.OnSkipHold;
             @SkipStage.started += instance.OnSkipStage;
             @SkipStage.performed += instance.OnSkipStage;
             @SkipStage.canceled += instance.OnSkipStage;
@@ -1924,6 +1997,9 @@ public partial class @Controls: IInputActionCollection2, IDisposable
             @Click.started -= instance.OnClick;
             @Click.performed -= instance.OnClick;
             @Click.canceled -= instance.OnClick;
+            @SkipHold.started -= instance.OnSkipHold;
+            @SkipHold.performed -= instance.OnSkipHold;
+            @SkipHold.canceled -= instance.OnSkipHold;
             @SkipStage.started -= instance.OnSkipStage;
             @SkipStage.performed -= instance.OnSkipStage;
             @SkipStage.canceled -= instance.OnSkipStage;
@@ -2194,6 +2270,13 @@ public partial class @Controls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnClick(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "SkipHold" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnSkipHold(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "SkipStage" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

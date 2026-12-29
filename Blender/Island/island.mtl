@@ -1,0 +1,11 @@
+newmtl Intro_Island
+Kd 1 1 1
+map_Kd Intro_Island.png
+newmtl Lighthouse_Stone
+Kd 0.45 0.4599999 0.49
+newmtl Tower_BaseColor
+Kd 1 1 1
+map_Kd Tower_BaseColor.png
+newmtl Tower_Emmit_LightHouse
+Kd 1 1 1
+map_Kd Tower_Emmit_LightHouse.png

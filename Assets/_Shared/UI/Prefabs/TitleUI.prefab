@@ -822,7 +822,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: LIGHT HOUSE
+  m_text: MINIKEEP
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f553408e5db286642a70165414eff6c0, type: 2}
   m_sharedMaterial: {fileID: 6794177552738876998, guid: f553408e5db286642a70165414eff6c0, type: 2}

@@ -35,6 +35,8 @@ public sealed class BuildController : MonoBehaviour
     private BuildSystem _buildSystem;
     private Camera _camera;
     private BuildingSO _selected;
+    private Building _picked;
+    private Lighthouse _pickedLighthouse;
     private IslandTile _hovered;
     private bool _isHovering;
     private Vector2 _pointer;
@@ -50,6 +52,8 @@ public sealed class BuildController : MonoBehaviour
 
     public event Action<BuildingSO> OnSelected;
     public event Action<IslandTile> OnHovered;
+    public event Action<Building> OnPicked;
+    public event Action<Lighthouse> OnLighthousePicked;
 
     private bool CanInteract => !uiManager.IsOpen && !uiManager.IsHudHidden;
 
@@ -108,6 +112,7 @@ public sealed class BuildController : MonoBehaviour
             return;
         }
 
+        Pick(null);
         _selected = source;
         grid.Show(source);
         CreatePreview(source);
@@ -116,6 +121,7 @@ public sealed class BuildController : MonoBehaviour
 
     public void Deselect()
     {
+        Pick(null);
         if (!_selected) return;
 
         _selected = null;
@@ -141,7 +147,7 @@ public sealed class BuildController : MonoBehaviour
 
     private void HandleClick()
     {
-        if (!CanInteract || !_selected) return;
+        if (!CanInteract) return;
 
         // 클릭 입력은 EventSystem의 이번 프레임 포인터 갱신보다 먼저 들어온다.
         EventSystem eventSystem = EventSystem.current;
@@ -150,12 +156,20 @@ public sealed class BuildController : MonoBehaviour
         {
             bool hitBuildingButton = _clickHits[0].gameObject.GetComponentInParent<BuildingButton>();
             _clickHits.Clear();
-            if (!hitBuildingButton)
+            if (!hitBuildingButton && _selected)
                 Deselect();
             return;
         }
 
-        if (TryFindTile(out IslandTile tile))
+        bool isOnTile = TryFindTile(out IslandTile tile);
+        if (!_selected || (isOnTile && (tile.IsOccupied || tile.Lighthouse)))
+        {
+            Deselect();
+            Pick(isOnTile ? tile.Building : null, isOnTile ? tile.Lighthouse : null);
+            return;
+        }
+
+        if (isOnTile)
         {
             BuildResult result = _buildSystem.TryBuild(tile, _selected, GetRotation());
             if (result == BuildResult.Success)
@@ -215,6 +229,10 @@ public sealed class BuildController : MonoBehaviour
         foreach (Collider body in _preview.GetComponentsInChildren<Collider>())
             body.enabled = false;
 
+        //미리보기에서는 연기 끄기
+        foreach (ParticleSystem smoke in _preview.GetComponentsInChildren<ParticleSystem>())
+            smoke.gameObject.SetActive(false);
+
         foreach (Renderer part in _preview.GetComponentsInChildren<Renderer>())
             ApplyGhost(part);
 
@@ -262,8 +280,25 @@ public sealed class BuildController : MonoBehaviour
             _preview.transform.SetPositionAndRotation(_hovered.Position, GetRotation());
     }
 
+    private void Pick(Building building, Lighthouse lighthouse = null)
+    {
+        if (_picked != building)
+        {
+            _picked = building;
+            OnPicked?.Invoke(building);
+        }
+
+        if (_pickedLighthouse == lighthouse) return;
+
+        _pickedLighthouse = lighthouse;
+        OnLighthousePicked?.Invoke(lighthouse);
+    }
+
     private void HandleChanged(Building building)
     {
+        if (building == _picked)
+            Pick(null);
+
         if (_selected)
             grid.Show(_selected);
     }

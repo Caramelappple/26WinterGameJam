@@ -15,8 +15,13 @@ public sealed class Airship : Enemy
 
     [Header("연결")]
     [SerializeField] private Transform model;
+    [SerializeField] private Transform propeller;
     [SerializeField] private Transform blast;
     [SerializeField] private SpriteRenderer shadow;
+
+    [Header("프로펠러")]
+    [Tooltip("1초에 도는 각도")]
+    [SerializeField] private float propellerSpeed = 540f;
 
     [Header("폭발")]
     [SerializeField] private float blastSize = 3f;
@@ -55,6 +60,7 @@ public sealed class Airship : Enemy
     {
         transform.position = Vector3.MoveTowards(transform.position, _stop, Source.Speed * Time.deltaTime);
         model.localPosition = Vector3.up * (Mathf.Sin(Time.time * BobSpeed) * BobHeight);
+        propeller.Rotate(0f, propellerSpeed * Time.deltaTime, 0f);
         PlaceShadow();
         if (transform.position != _stop) return;
 

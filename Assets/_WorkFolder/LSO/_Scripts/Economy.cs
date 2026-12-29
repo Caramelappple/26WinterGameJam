@@ -27,6 +27,7 @@ public sealed class Economy : MonoBehaviour
     public int Day { get; private set; } = 1;
     public int NextIncome { get; private set; }
     public IReadOnlyList<SynergyLink> Links => _links;
+    public IReadOnlyList<SynergySO> Synergies => synergies;
 
     private void Awake()
     {

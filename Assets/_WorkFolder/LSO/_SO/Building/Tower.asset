@@ -23,7 +23,7 @@ MonoBehaviour:
   - {r: 0.9058824, g: 0.8705882, b: 0.7529412, a: 1}
   <Cost>k__BackingField: 35
   <Income>k__BackingField: 0
-  <Range>k__BackingField: 4.6
+  <Range>k__BackingField: 5.1
   <Damage>k__BackingField: 12
   <Delay>k__BackingField: 0.83
   <Priority>k__BackingField: 0

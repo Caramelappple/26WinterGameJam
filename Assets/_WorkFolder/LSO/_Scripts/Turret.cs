@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CombatSystem;
+using DG.Tweening;
 using Systems;
 using UnityEngine;
 
@@ -7,9 +8,13 @@ public sealed class Turret : MonoBehaviour
 {
     private const float MissSide = 1.2f;
     private const float MissBeyond = 2f;
+    private const float TurnSpeed = 720f;
+    private const float RecoilDistance = 0.1f;
+    private const float RecoilTime = 0.22f;
 
     [SerializeField] private PoolItemSO shot;
     [SerializeField] private float muzzleHeight = 1f;
+    [SerializeField] private Transform head;
 
     private IReadOnlyList<Enemy> _enemies;
     private BuildingSO _source;
@@ -20,9 +25,13 @@ public sealed class Turret : MonoBehaviour
     private void Update()
     {
         _cooldown -= Time.deltaTime;
-        if (_cooldown > 0f || !TryFindTarget(out Enemy target)) return;
+        if (!TryFindTarget(out Enemy target)) return;
+
+        if (head) LookAt(target.transform.position);
+        if (_cooldown > 0f) return;
 
         _cooldown = _stats.Delay;
+        if (head) Recoil();
         Shot bullet = (Shot)PoolManager.Instance.Pop(shot.ItemName);
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;
         if (!_source.AirOnly && Random.value > target.HitChance)
@@ -42,6 +51,20 @@ public sealed class Turret : MonoBehaviour
     }
 
     public void Disarm() => enabled = false;
+
+    private void LookAt(Vector3 point)
+    {
+        Vector3 direction = point - head.position;
+        direction.y = 0f;
+        Quaternion look = Quaternion.LookRotation(direction);
+        head.rotation = Quaternion.RotateTowards(head.rotation, look, TurnSpeed * Time.deltaTime);
+    }
+
+    private void Recoil()
+    {
+        head.DOKill(true);
+        head.DOPunchPosition(head.localRotation * Vector3.back * RecoilDistance, RecoilTime, 1, 0f).SetLink(head.gameObject);
+    }
 
     //옆을 스쳐 지나간 곳
     private static Vector3 GetMissPoint(Vector3 from, Vector3 target)

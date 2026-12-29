@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 5131592242565673231}
   - component: {fileID: 5472873824861965847}
   - component: {fileID: 4718203365920174863}
+  - component: {fileID: 6620551726495454572}
   m_Layer: 0
   m_Name: Lighthouse
   m_TagString: Untagged
@@ -187,8 +188,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Lighthouse
   island: {fileID: 0}
   economy: {fileID: 0}
+  raidSystem: {fileID: 0}
   repairCost: 12
   repairAmount: 6
+  battleCooldown: 5
   source: {fileID: 11400000, guid: aad55e3d728000e28c90ed534ed57aea, type: 2}
   turret: {fileID: 4718203365920174863}
   <Health>k__BackingField: {fileID: 5131592242565673231}
@@ -206,6 +209,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Turret
   shot: {fileID: 11400000, guid: fad2c46429934354f9344ea9f4eb4500, type: 2}
   muzzleHeight: 1.85
+  head: {fileID: 0}
+--- !u!65 &6620551726495454572
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6394923371878443535}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6, y: 2.14, z: 0.6}
+  m_Center: {x: 0, y: 1.07, z: 0}
 --- !u!1001 &1036982619909199055
 PrefabInstance:
   m_ObjectHideFlags: 0

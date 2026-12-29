@@ -12,6 +12,8 @@ public sealed class BuildHud : MonoBehaviour
     private const float RingTime = 0.4f;
     private const float ArrowShift = 6f;
     private const float ArrowTime = 0.5f;
+    private const float HiddenIconAlpha = 0.35f;
+    private const float IconFadeTime = 0.1f;
     private const string EffectColor = "#4FE3E6";
 
     [Header("연결")]
@@ -23,6 +25,9 @@ public sealed class BuildHud : MonoBehaviour
     [Header("UI 표시")]
     [SerializeField] private CanvasGroup hudContents;
     [SerializeField] private UnityEngine.UI.Button hudToggleButton;
+    [SerializeField] private SynergyView synergyView;
+    [SerializeField] private UnityEngine.UI.Button lineToggleButton;
+    [SerializeField] private Graphic lineIcon;
 
     [Header("건설 바")]
     [SerializeField] private BuildingButton buttonPrefab;
@@ -45,7 +50,6 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private StageSystem stageSystem;
     [SerializeField] private Button dayButton;
     [SerializeField] private TMP_Text dayLabel;
-    [SerializeField] private TMP_Text raidLabel;
     [SerializeField] private RectTransform dayArrows;
 
     [Header("등대")]
@@ -62,6 +66,8 @@ public sealed class BuildHud : MonoBehaviour
 
     private BuildingSO _selected;
     private IslandTile _hovered;
+    private Building _picked;
+    private Lighthouse _pickedLighthouse;
     private Tween _arrowTween;
     private Graphic _arrowGraphic;
     private int _page;
@@ -106,11 +112,14 @@ public sealed class BuildHud : MonoBehaviour
         economy.OnChanged += Refresh;
         controller.OnSelected += HandleSelected;
         controller.OnHovered += HandleHovered;
+        controller.OnPicked += HandlePicked;
+        controller.OnLighthousePicked += HandleLighthousePicked;
         dayButton.onClick.AddListener(raidSystem.StartRaid);
         repairButton.onClick.AddListener(lighthouse.Repair);
         prevButton.onClick.AddListener(ShowPrevPage);
         nextButton.onClick.AddListener(ShowNextPage);
         hudToggleButton.onClick.AddListener(ToggleHud);
+        lineToggleButton.onClick.AddListener(ToggleLines);
         raidSystem.OnChanged += Refresh;
         lighthouse.Health.OnHealthChanged += HandleHealthChanged;
 
@@ -123,11 +132,14 @@ public sealed class BuildHud : MonoBehaviour
         economy.OnChanged -= Refresh;
         controller.OnSelected -= HandleSelected;
         controller.OnHovered -= HandleHovered;
+        controller.OnPicked -= HandlePicked;
+        controller.OnLighthousePicked -= HandleLighthousePicked;
         dayButton.onClick.RemoveListener(raidSystem.StartRaid);
         repairButton.onClick.RemoveListener(lighthouse.Repair);
         prevButton.onClick.RemoveListener(ShowPrevPage);
         nextButton.onClick.RemoveListener(ShowNextPage);
         hudToggleButton.onClick.RemoveListener(ToggleHud);
+        lineToggleButton.onClick.RemoveListener(ToggleLines);
         raidSystem.OnChanged -= Refresh;
         lighthouse.Health.OnHealthChanged -= HandleHealthChanged;
 
@@ -152,6 +164,9 @@ public sealed class BuildHud : MonoBehaviour
         if (isHidden)
             controller.Deselect();
     }
+
+    // 꺼진 상태는 아이콘을 흐리게 해서 알려준다
+    private void ToggleLines() => lineIcon.CrossFadeAlpha(synergyView.ToggleLines() ? HiddenIconAlpha : 1f, IconFadeTime, true);
 
     private void MoveArrows()
     {
@@ -186,6 +201,18 @@ public sealed class BuildHud : MonoBehaviour
     private void HandleHovered(IslandTile tile)
     {
         _hovered = tile;
+        RefreshInfo();
+    }
+
+    private void HandlePicked(Building building)
+    {
+        _picked = building;
+        RefreshInfo();
+    }
+
+    private void HandleLighthousePicked(Lighthouse picked)
+    {
+        _pickedLighthouse = picked;
         RefreshInfo();
     }
 
@@ -226,38 +253,6 @@ public sealed class BuildHud : MonoBehaviour
             _arrowTween?.Play();
         else
             _arrowTween?.Goto(ArrowTime * 0.5f);
-
-        raidLabel.text = isReady ? GetEnemyText(raidSystem.NextRaid) : "";
-    }
-
-    private string GetEnemyText(RaidSO raid)
-    {
-        string ships = raid.ShipCount > 0 ? $"{GetWhereText()} {raid.ShipCount}{raid.Ship.Unit}" : "";
-        if (!raid.HasAir) return ships;
-
-        string air = $"{GetDirectionName(raidSystem.BalloonDirection)}쪽";
-        if (raid.BalloonCount > 0)
-            air += $" 열기구 {raid.BalloonCount}대";
-        if (raid.Airship)
-            air += " 비행선 1대";
-
-        string separator = raid.Airship ? "\n" : " · ";
-        return raid.ShipCount > 0 ? $"{ships}{separator}{air}" : air;
-    }
-
-    private string GetWhereText()
-    {
-        IReadOnlyList<RaidDirection> directions = raidSystem.NextDirections;
-        if (directions.Count == 4) return "사방";
-
-        _text.Clear();
-        foreach (RaidDirection direction in directions)
-        {
-            if (_text.Length > 0) _text.Append('·');
-            _text.Append(GetDirectionName(direction));
-        }
-
-        return _text.Append('쪽').ToString();
     }
 
     private string GetRaidText()
@@ -268,14 +263,6 @@ public sealed class BuildHud : MonoBehaviour
 
         return raidSystem.IsBattle ? "IN BATTLE" : "START WAVE";
     }
-
-    private static string GetDirectionName(RaidDirection direction) => direction switch
-    {
-        RaidDirection.North => "북",
-        RaidDirection.East => "동",
-        RaidDirection.South => "남",
-        _ => "서"
-    };
 
     private void RefreshLighthouse()
     {
@@ -288,11 +275,11 @@ public sealed class BuildHud : MonoBehaviour
         repairLabel.text = isDamaged ? $"수리 {lighthouse.RepairCost} 코인 (+{lighthouse.RepairAmount:0})" : "";
     }
 
-    // 지어진 건물, 배치 미리보기, 선택한 건물 순으로 보여준다
+    // 고른 건물, 지어진 건물, 배치 미리보기, 선택한 건물 순으로 보여준다
     private void RefreshInfo()
     {
-        Building hoveredBuilding = _hovered?.Building;
-        BuildingSO source = hoveredBuilding ? hoveredBuilding.Source : _selected;
+        Building building = _picked ? _picked : _hovered?.Building;
+        BuildingSO source = _pickedLighthouse ? _pickedLighthouse.Source : building ? building.Source : _selected;
         infoPanel.SetActive(source);
         if (!source) return;
 
@@ -300,8 +287,10 @@ public sealed class BuildHud : MonoBehaviour
         infoIcon.enabled = source.Icon;
         _text.Clear();
 
-        if (hoveredBuilding)
-            WriteBuilding(hoveredBuilding);
+        if (_pickedLighthouse)
+            WriteLighthouse();
+        else if (building)
+            WriteBuilding(building);
         else if (_hovered is not null)
             WritePreview();
         else
@@ -317,11 +306,33 @@ public sealed class BuildHud : MonoBehaviour
         WriteDescription(_selected);
     }
 
+    private void WriteLighthouse()
+    {
+        BuildingSO source = _pickedLighthouse.Source;
+        _text.Append($"{source.BuildingName} · {_pickedLighthouse.Tile.Terrain.TerrainName}\n");
+        WriteStats(source, _pickedLighthouse.Stats);
+        WriteDescription(source);
+    }
+
     private void WriteBuilding(Building building)
     {
         _text.Append($"{building.Source.BuildingName} · {building.Tile.Terrain.TerrainName}\n");
         WriteStats(building.Source, economy.GetStats(building));
         WriteDescription(building.Source);
+
+        if (building == _picked)
+            WriteRanges(building.Source);
+    }
+
+    private void WriteRanges(BuildingSO source)
+    {
+        foreach (SynergySO synergy in economy.Synergies)
+        {
+            if (!synergy.HasRange(source)) continue;
+
+            string color = ColorUtility.ToHtmlStringRGB(synergy.Color);
+            _text.Append($"\n<color=#{color}>{synergy.Title}: {synergy.Label} (범위 {synergy.Radius:0.#})</color>");
+        }
     }
 
     private void WriteDescription(BuildingSO source)
@@ -371,7 +382,7 @@ public sealed class BuildHud : MonoBehaviour
         _text.Append($"사거리 {stats.Range:0.0} · 피해 {stats.Damage:0}\n{stats.Delay:0.00}초마다 발사");
 
         if (source.SplashRadius > 0f)
-            _text.Append($"\n주변 피해 {source.SplashDamage:0}");
+            _text.Append($"\n주변 피해 {source.SplashDamage:0} (반경 {source.SplashRadius:0.#})");
 
         if (stats.FirstHit > 0f)
             _text.Append($"\n첫 타격 +{stats.FirstHit:0}");

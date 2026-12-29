@@ -10,6 +10,8 @@ public sealed class BuildHud : MonoBehaviour
     private const int WavesPerBar = 5;
     private const int SlotsPerPage = 5;
     private const float RingTime = 0.4f;
+    private const float ArrowShift = 6f;
+    private const float ArrowTime = 0.5f;
 
     [Header("연결")]
     [SerializeField] private Economy economy;
@@ -38,6 +40,7 @@ public sealed class BuildHud : MonoBehaviour
     [SerializeField] private Button dayButton;
     [SerializeField] private TMP_Text dayLabel;
     [SerializeField] private TMP_Text raidLabel;
+    [SerializeField] private RectTransform dayArrows;
 
     [Header("등대")]
     [SerializeField] private Lighthouse lighthouse;
@@ -53,6 +56,7 @@ public sealed class BuildHud : MonoBehaviour
 
     private BuildingSO _selected;
     private IslandTile _hovered;
+    private Tween _arrowTween;
     private int _page;
 
     private void Awake()
@@ -135,7 +139,21 @@ public sealed class BuildHud : MonoBehaviour
             button.OnClicked -= controller.Select;
     }
 
-    private void Start() => Refresh();
+    private void Start()
+    {
+        MoveArrows();
+        Refresh();
+    }
+
+    private void MoveArrows()
+    {
+        float x = dayArrows.anchoredPosition.x;
+        dayArrows.anchoredPosition += Vector2.left * ArrowShift;
+        _arrowTween = dayArrows.DOAnchorPosX(x + ArrowShift, ArrowTime)
+            .SetEase(Ease.InOutSine)
+            .SetLoops(-1, LoopType.Yoyo)
+            .SetLink(gameObject);
+    }
 
     private void HandleSelected(BuildingSO source)
     {
@@ -183,6 +201,12 @@ public sealed class BuildHud : MonoBehaviour
         bool isReady = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
         dayButton.interactable = isReady;
         dayLabel.text = GetRaidText();
+
+        // 왕복의 중간 지점이 화살표의 원래 위치
+        if (isReady)
+            _arrowTween?.Play();
+        else
+            _arrowTween?.Goto(ArrowTime * 0.5f);
 
         RaidSO raid = raidSystem.NextRaid;
         raidLabel.text = isReady ? $"{GetDirectionName(raid.Direction)}쪽 {raid.ShipCount}척" : "";

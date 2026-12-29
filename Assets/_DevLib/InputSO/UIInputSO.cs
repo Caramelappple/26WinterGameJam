@@ -14,6 +14,7 @@ namespace DevLib.InputSO
         public event System.Action OnKeyPressSubmit;
         public event System.Action OnPressClick;
         public event System.Action<Vector2> OnPointerMove;
+        public event System.Action<float> OnKeyPressRotate;
 
         private Controls _controls;
 
@@ -68,6 +69,18 @@ namespace DevLib.InputSO
         {
             if (context.performed)
                 OnKeyPressSubmit?.Invoke();
+        }
+
+        public void OnRotateLeft(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnKeyPressRotate?.Invoke(-1f);
+        }
+
+        public void OnRotateRight(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnKeyPressRotate?.Invoke(1f);
         }
 
         public void OnPoint(InputAction.CallbackContext context)

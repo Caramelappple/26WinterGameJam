@@ -6,12 +6,14 @@ using UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(BuildSystem))]
 public sealed class BuildController : MonoBehaviour
 {
     private const float RayDistance = 200f;
     private const float ClickThreshold = 8f;
+    private const float RotateStep = 90f;
 
     [Header("입력")]
     [SerializeField] private UIInputSO input;
@@ -26,6 +28,10 @@ public sealed class BuildController : MonoBehaviour
     [SerializeField] private BuildingSO[] buildings;
     [SerializeField] private StringEventChannelSO toastChannel;
 
+    [Header("미리보기")]
+    [SerializeField] private Material ghostMaterial;
+    [SerializeField, Range(0f, 1f)] private float ghostAlpha = 0.45f;
+
     private BuildSystem _buildSystem;
     private Camera _camera;
     private BuildingSO _selected;
@@ -35,6 +41,9 @@ public sealed class BuildController : MonoBehaviour
     private Vector2 _pressPoint;
     private bool _isDragging;
     private IslandTile _notified;
+    private Building _preview;
+    private readonly List<Material> _ghosts = new();
+    private float _yaw;
 
     public IReadOnlyList<BuildingSO> Buildings => buildings;
 
@@ -51,6 +60,7 @@ public sealed class BuildController : MonoBehaviour
     {
         input.OnPointerMove += HandlePointerMove;
         input.OnPressClick += HandleClick;
+        input.OnKeyPressRotate += HandleRotate;
         uiManager.CancelInterceptor = TryDeselect;
         _buildSystem.OnBuilt += HandleChanged;
         _buildSystem.OnRemoved += HandleChanged;
@@ -65,6 +75,7 @@ public sealed class BuildController : MonoBehaviour
     {
         input.OnPointerMove -= HandlePointerMove;
         input.OnPressClick -= HandleClick;
+        input.OnKeyPressRotate -= HandleRotate;
         uiManager.CancelInterceptor = null;
         _buildSystem.OnBuilt -= HandleChanged;
         _buildSystem.OnRemoved -= HandleChanged;
@@ -87,12 +98,14 @@ public sealed class BuildController : MonoBehaviour
             grid.ClearHover();
 
         NotifyHover();
+        UpdatePreview();
     }
 
     public void Select(BuildingSO source)
     {
         _selected = source;
         grid.Show(source);
+        CreatePreview(source);
         OnSelected?.Invoke(source);
     }
 
@@ -100,6 +113,7 @@ public sealed class BuildController : MonoBehaviour
     {
         _selected = null;
         grid.Hide();
+        DestroyPreview();
         OnSelected?.Invoke(null);
     }
 
@@ -130,7 +144,7 @@ public sealed class BuildController : MonoBehaviour
     {
         if (!_isHovering || !_selected) return;
 
-        BuildResult result = _buildSystem.TryBuild(_hovered, _selected);
+        BuildResult result = _buildSystem.TryBuild(_hovered, _selected, GetRotation());
         if (result != BuildResult.Success)
             toastChannel.Raise(GetMessage(result));
     }
@@ -156,6 +170,66 @@ public sealed class BuildController : MonoBehaviour
         int index = selectAction.GetBindingIndexForControl(context.control);
         if (index < buildings.Length)
             Select(buildings[index]);
+    }
+
+    private void HandleRotate(float direction)
+    {
+        if (uiManager.IsOpen || !_selected) return;
+
+        _yaw = Mathf.Repeat(_yaw + direction * RotateStep, 360f);
+    }
+
+    private Quaternion GetRotation() => Quaternion.Euler(0f, _yaw, 0f);
+
+    private void CreatePreview(BuildingSO source)
+    {
+        DestroyPreview();
+        _preview = Instantiate(source.Prefab, transform);
+        foreach (Collider body in _preview.GetComponentsInChildren<Collider>())
+            body.enabled = false;
+
+        foreach (Renderer part in _preview.GetComponentsInChildren<Renderer>())
+            ApplyGhost(part);
+
+        _preview.gameObject.SetActive(false);
+    }
+
+    private void ApplyGhost(Renderer part)
+    {
+        Material[] materials = part.sharedMaterials;
+        for (int i = 0; i < materials.Length; i++)
+        {
+            Color color = materials[i].color;
+            color.a = ghostAlpha;
+
+            Material ghost = new(ghostMaterial) { color = color, mainTexture = materials[i].mainTexture };
+            _ghosts.Add(ghost);
+            materials[i] = ghost;
+        }
+
+        part.sharedMaterials = materials;
+        part.shadowCastingMode = ShadowCastingMode.Off;
+    }
+
+    private void DestroyPreview()
+    {
+        if (_preview)
+            Destroy(_preview.gameObject);
+
+        foreach (Material ghost in _ghosts)
+            Destroy(ghost);
+
+        _ghosts.Clear();
+    }
+
+    private void UpdatePreview()
+    {
+        if (!_preview) return;
+
+        bool isVisible = _isHovering && _buildSystem.Check(_hovered, _selected) == BuildResult.Success;
+        _preview.gameObject.SetActive(isVisible);
+        if (isVisible)
+            _preview.transform.SetPositionAndRotation(_hovered.Position, GetRotation());
     }
 
     private void HandleChanged(Building building)

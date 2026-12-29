@@ -357,7 +357,7 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_RaycastPadding: {x: 8, y: 8, z: 41, w: 8}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
@@ -1242,6 +1242,22 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.w
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.y
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.z
+      value: 45
+      objectReference: {fileID: 0}
     - target: {fileID: 8184823274789498740, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_AnchorMax.x
       value: 1.3
@@ -1556,6 +1572,22 @@ PrefabInstance:
     - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_Color.r
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.w
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.y
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.z
+      value: 86
       objectReference: {fileID: 0}
     - target: {fileID: 8184823274789498740, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2195,6 +2227,22 @@ PrefabInstance:
     - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_Color.r
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.w
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.x
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.y
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7442136187563543489, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: m_RaycastPadding.z
+      value: 205
       objectReference: {fileID: 0}
     - target: {fileID: 8184823274789498740, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_AnchorMax.x

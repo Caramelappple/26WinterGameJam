@@ -3,7 +3,7 @@ using CombatSystem;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-[RequireComponent(typeof(HealthComponent))]
+[RequireComponent(typeof(HealthComponent), typeof(ShipMotion))]
 public sealed class Ship : MonoBehaviour
 {
     [Tooltip("번갈아 쏘는 포구. 비우면 배 위에서 쏜다")]
@@ -15,6 +15,7 @@ public sealed class Ship : MonoBehaviour
     private int _muzzle;
     private bool _isForgeHit;
     private GhostVeil _veil;
+    private ShipMotion _motion;
 
     public event Action<Ship> OnFired;
     public event Action<Ship> OnSunk;
@@ -25,6 +26,7 @@ public sealed class Ship : MonoBehaviour
     private void Awake()
     {
         Health = GetComponent<HealthComponent>();
+        _motion = GetComponent<ShipMotion>();
         TryGetComponent(out _veil);
     }
 
@@ -56,6 +58,7 @@ public sealed class Ship : MonoBehaviour
         Health.SetMaxHealth(source.Health);
         Health.Revive();
         transform.rotation = Quaternion.LookRotation(anchor - transform.position);
+        _motion.Rise(source.HalfSize);
     }
 
     public Vector3 NextMuzzle()
@@ -87,6 +90,12 @@ public sealed class Ship : MonoBehaviour
     private void HandleDead()
     {
         OnSunk?.Invoke(this);
-        gameObject.SetActive(false);
+
+        // 가라앉는 동안에는 움직이거나 공격하지 않는다
+        enabled = false;
+        if (TryGetComponent(out Tentacle tentacle))
+            tentacle.enabled = false;
+
+        _motion.Sink();
     }
 }

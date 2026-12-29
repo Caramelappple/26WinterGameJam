@@ -41,6 +41,7 @@ public sealed class TiltShiftFeature : ScriptableRendererFeature
         private static readonly int RadiusId = Shader.PropertyToID("_Radius");
         private static readonly int CenterId = Shader.PropertyToID("_Center");
         private static readonly int WidthId = Shader.PropertyToID("_Width");
+        private static readonly int HeightId = Shader.PropertyToID("_Height");
         private static readonly int FalloffId = Shader.PropertyToID("_Falloff");
 
         private readonly Material _material;
@@ -53,6 +54,7 @@ public sealed class TiltShiftFeature : ScriptableRendererFeature
             _material.SetFloat(RadiusId, settings.radius.value);
             _material.SetFloat(CenterId, settings.center.value);
             _material.SetFloat(WidthId, settings.width.value);
+            _material.SetFloat(HeightId, settings.height.value);
             _material.SetFloat(FalloffId, settings.falloff.value);
 
             UniversalResourceData resources = frameData.Get<UniversalResourceData>();

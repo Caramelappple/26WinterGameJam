@@ -8,11 +8,16 @@ public sealed class Shot : MonoBehaviour, IPoolable
     [SerializeField] private PoolItemSO item;
     [SerializeField] private float speed = 10f;
     [SerializeField] private float aimHeight = 0.3f;
+    [Tooltip("날아가는 거리에 비례한 포물선 높이")]
+    [SerializeField] private float arcRatio = 0.25f;
 
     private HealthComponent _target;
     private float _damage;
     private Action<HealthComponent> _onHit;
 
+    private Vector3 _from;
+    //포물선 높이를 뺀 직선 위의 위치
+    private Vector3 _line;
     private Vector3 _point;
     private bool _isMiss;
 
@@ -35,8 +40,7 @@ public sealed class Shot : MonoBehaviour, IPoolable
         }
 
         Vector3 aim = _target.transform.position + Vector3.up * aimHeight;
-        transform.position = Vector3.MoveTowards(transform.position, aim, speed * Time.deltaTime);
-        if (transform.position != aim) return;
+        if (!Fly(aim)) return;
 
         // 회피한 배는 추가 피해와 범위 피해도 받지 않는다
         if (!_target.TryGetComponent(out Ship ship) || !ship.TryDodge())
@@ -51,6 +55,8 @@ public sealed class Shot : MonoBehaviour, IPoolable
     public void Launch(Vector3 from, HealthComponent target, float damage, Action<HealthComponent> onHit = null)
     {
         transform.position = from;
+        _from = from;
+        _line = from;
         _target = target;
         _damage = damage;
         _onHit = onHit;
@@ -61,15 +67,39 @@ public sealed class Shot : MonoBehaviour, IPoolable
     public void LaunchMiss(Vector3 from, Vector3 point)
     {
         transform.position = from;
+        _from = from;
+        _line = from;
         _point = point;
         _isMiss = true;
     }
 
     private void FlyPast()
     {
-        transform.position = Vector3.MoveTowards(transform.position, _point, speed * Time.deltaTime);
-        if (transform.position == _point)
+        if (Fly(_point))
             PoolManager.Instance.Push(this);
+    }
+
+    //목표가 움직여도 도착할 때 높이가 0이 된다
+    private bool Fly(Vector3 aim)
+    {
+        float passed = Vector3.Distance(_from, _line);
+        float left = Vector3.Distance(_line, aim);
+        //가파른 구간에서 빨라지지 않게 기울기만큼 덜 나아간다
+        float slope = 4f * arcRatio * (left - passed) / (passed + left);
+        float stretch = ((aim - _line).normalized + Vector3.up * slope).magnitude;
+        _line = Vector3.MoveTowards(_line, aim, speed / stretch * Time.deltaTime);
+        passed = Vector3.Distance(_from, _line);
+        left = Vector3.Distance(_line, aim);
+        if (left <= 0f)
+        {
+            transform.position = aim;
+            return true;
+        }
+
+        float total = passed + left;
+        float height = 4f * arcRatio * passed * left / total;
+        transform.position = _line + Vector3.up * height;
+        return false;
     }
 
     public void ResetItem()

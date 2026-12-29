@@ -10,6 +10,8 @@ using Random = UnityEngine.Random;
 public sealed class RaidSystem : MonoBehaviour
 {
     private const float LaneWidth = 0.75f;
+    private const float ShoreReach = 1.2f;
+    private const float ShoreStep = 0.1f;
     private const float MinMissRadius = 1.2f;
     private const float MaxMissRadius = 2.2f;
     private const float SpreadJitter = 4f;
@@ -17,20 +19,22 @@ public sealed class RaidSystem : MonoBehaviour
     private const int HealthScoreWeight = 30;
     private const int SynergyScoreWeight = 25;
     private const int GoldScoreWeight = 1;
+    private const float StageClearTime = 2.5f;
 
     [Header("연결")]
     [SerializeField] private Island island;
     [SerializeField] private BuildSystem buildSystem;
     [SerializeField] private Economy economy;
     [SerializeField] private Lighthouse lighthouse;
+    [SerializeField] private StageSystem stageSystem;
 
     [Header("습격")]
-    [SerializeField] private RaidSO[] raids;
     [SerializeField] private PoolItemSO cannonball;
 
     [Header("채널")]
     [SerializeField] private IntEventChannelSO clearChannel;
     [SerializeField] private IntEventChannelSO failChannel;
+    [SerializeField] private StringEventChannelSO toastChannel;
 
     private readonly List<Ship> _ships = new();
     private readonly List<Shot> _incoming = new();
@@ -47,8 +51,10 @@ public sealed class RaidSystem : MonoBehaviour
     public bool IsBattle { get; private set; }
     public bool IsWon { get; private set; }
     public bool IsLost { get; private set; }
-    public RaidSO NextRaid => raids[_index];
-    public int WaveCount => raids.Length;
+    public bool IsStageCleared { get; private set; }
+    public bool IsReady => !IsBattle && !IsWon && !IsLost && !IsStageCleared;
+    public RaidSO NextRaid => stageSystem.Current.Raids[_index];
+    public int WaveCount => stageSystem.Current.Raids.Length;
     public IReadOnlyList<RaidDirection> NextDirections => _directions;
 
     private void Awake() => Plan();
@@ -61,7 +67,7 @@ public sealed class RaidSystem : MonoBehaviour
 
     public void StartRaid()
     {
-        if (IsBattle || IsWon || IsLost) return;
+        if (!IsReady) return;
 
         IsBattle = true;
         buildSystem.IsLocked = true;
@@ -83,6 +89,10 @@ public sealed class RaidSystem : MonoBehaviour
         }
 
         await UniTask.WaitUntil(IsCleared, cancellationToken: token);
+        // 결과 창이 뜨기 전에 마지막 배가 다 가라앉는 것까지 보여 준다
+        if (_index == WaveCount - 1 && !stageSystem.HasNext)
+            await UniTask.WaitUntil(() => _ships.TrueForAll(ship => !ship.gameObject.activeSelf), cancellationToken: token);
+
         Complete();
     }
 
@@ -128,7 +138,7 @@ public sealed class RaidSystem : MonoBehaviour
     {
         float angle = (int)_lineup[index] * 90f + GetSpread(data, index);
         Vector3 direction = GetHeading(angle);
-        Vector3 anchor = GetAnchor(direction, data.AnchorDistance);
+        Vector3 anchor = GetAnchor(direction, data);
         Ship ship = Instantiate(data.Prefab, anchor + direction * data.SpawnDistance, Quaternion.identity, transform);
         ship.Sail(data, anchor);
         ship.OnFired += HandleFired;
@@ -155,16 +165,37 @@ public sealed class RaidSystem : MonoBehaviour
 
     public static Vector3 GetHeading(float angle) => Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
 
-    public Vector3 GetAnchor(Vector3 direction, float distance)
+    // 뱃머리와 옆면이 땅에 닿으면 닿지 않을 때까지 더 먼 바다에 세운다
+    public Vector3 GetAnchor(Vector3 direction, ShipSO data)
     {
         Vector3 origin = lighthouse.transform.position;
         origin.y = island.WaterHeight;
 
-        return origin + direction * (GetCoastDistance(direction) + distance);
+        float distance = GetCoastDistance(direction, LaneWidth) + data.AnchorDistance;
+        float shore = GetShoreDistance(origin, direction, data.HalfSize.x) + data.HalfSize.y;
+        return origin + direction * Mathf.Max(distance, shore);
+    }
+
+    // 배가 지나는 폭 안에서 물 위로 나온 가장 먼 땅끝까지의 거리. 먼 바다에서 안쪽으로 훑는다
+    private float GetShoreDistance(Vector3 origin, Vector3 direction, float halfWidth)
+    {
+        Vector3 side = Vector3.Cross(Vector3.up, direction);
+        float distance = GetCoastDistance(direction, halfWidth + ShoreReach) + ShoreReach;
+
+        for (; distance > 0f; distance -= ShoreStep)
+        {
+            for (float offset = -halfWidth; offset <= halfWidth + ShoreStep; offset += ShoreStep)
+            {
+                if (island.IsLand(origin + direction * distance + side * Mathf.Min(offset, halfWidth)))
+                    return distance + ShoreStep;
+            }
+        }
+
+        return 0f;
     }
 
     // 진입선 위에서 등대로부터 가장 먼 땅까지의 거리
-    private float GetCoastDistance(Vector3 direction)
+    private float GetCoastDistance(Vector3 direction, float laneWidth)
     {
         float farthest = 0f;
         foreach (IslandTile tile in island.Tiles)
@@ -173,7 +204,7 @@ public sealed class RaidSystem : MonoBehaviour
             offset.y = 0f;
 
             float along = Vector3.Dot(offset, direction);
-            if (along > farthest && (offset - direction * along).magnitude <= LaneWidth)
+            if (along > farthest && (offset - direction * along).magnitude <= laneWidth)
                 farthest = along;
         }
 
@@ -183,6 +214,7 @@ public sealed class RaidSystem : MonoBehaviour
     private void ArmTurrets()
     {
         _turrets.Clear();
+        _turrets.Add(lighthouse.Arm(_ships));
         foreach (IslandTile tile in island.Tiles)
         {
             if (!tile.IsOccupied || !tile.Building.TryGetComponent(out Turret turret)) continue;
@@ -212,12 +244,17 @@ public sealed class RaidSystem : MonoBehaviour
     {
         EndBattle();
 
-        if (_index < raids.Length - 1)
+        if (_index < WaveCount - 1)
         {
             _index++;
             Plan();
             buildSystem.IsLocked = false;
             economy.CompleteRaid();
+        }
+        else if (stageSystem.HasNext)
+        {
+            IsStageCleared = true;
+            MoveStage().Forget();
         }
         else
         {
@@ -234,6 +271,23 @@ public sealed class RaidSystem : MonoBehaviour
         int healthScore = Mathf.RoundToInt(lighthouse.Health.CurrentHealth * HealthScoreWeight);
         return reachedWave * WaveScoreWeight + healthScore
             + economy.Links.Count * SynergyScoreWeight + economy.Coins * GoldScoreWeight;
+    }
+
+    //결과를 볼 시간을 준 뒤 섬을 넓히고 다음 스테이지를 시작한다
+    private async UniTaskVoid MoveStage()
+    {
+        toastChannel.Raise($"STAGE {stageSystem.Number} CLEAR");
+        await UniTask.Delay(TimeSpan.FromSeconds(StageClearTime), cancellationToken: destroyCancellationToken);
+        RemoveShips();
+        _index = 0;
+        await stageSystem.Expand();
+
+        Plan();
+        lighthouse.Health.CurrentHealth = lighthouse.Health.MaxHealth;
+        IsStageCleared = false;
+        buildSystem.IsLocked = false;
+        economy.StartStage();
+        OnChanged?.Invoke();
     }
 
     private void EndBattle()

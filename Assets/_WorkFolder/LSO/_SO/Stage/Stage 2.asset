@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50c41503c479a7944abba6db2747478d, type: 3}
+  m_Name: Stage 2
+  m_EditorClassIdentifier: Assembly-CSharp::StageSO
+  <Shape>k__BackingField: {fileID: 11400000, guid: a9166eeb21ac2f34ba2f6075c7912c7a, type: 2}
+  <Raids>k__BackingField:
+  - {fileID: 11400000, guid: d2e754fcda08c6540b96091521c7bd55, type: 2}
+  - {fileID: 11400000, guid: e3e64603fe38dd246a0b5d5c64d75a59, type: 2}
+  - {fileID: 11400000, guid: adba298b9e597664ba596116241f44fd, type: 2}
+  - {fileID: 11400000, guid: b60f9ca93d6d69b418c4b5c20630e237, type: 2}
+  - {fileID: 11400000, guid: 7db192ec73894a14aab263fdaf215586, type: 2}

@@ -32,8 +32,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8796950683122520448}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.049751237, y: 0.08064548}
-  m_AnchorMax: {x: 0.18407962, y: 0.91935545}
+  m_AnchorMin: {x: 0.0665423, y: 0.1854842}
+  m_AnchorMax: {x: 0.1672886, y: 0.8145167}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -427,7 +427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c1280c98391ded4faba58f52d285d06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameModules.UI.ButtonFeedback
-  hoverScale: 1.08
+  hoverScale: 1
   hoverClip: {fileID: 0}
   clickClip: {fileID: 0}
 --- !u!1 &3032082744205860444
@@ -462,8 +462,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2965482335442639791}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.049751237, y: 0.08064548}
-  m_AnchorMax: {x: 0.18407962, y: 0.91935545}
+  m_AnchorMin: {x: 0.0665423, y: 0.1854842}
+  m_AnchorMax: {x: 0.1672886, y: 0.8145167}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1030,8 +1030,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1311586852367530981}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.03233831, y: 0}
-  m_AnchorMax: {x: 0.20149255, y: 1}
+  m_AnchorMin: {x: 0.0534826, y: 0.125}
+  m_AnchorMax: {x: 0.1803483, y: 0.875}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1105,8 +1105,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8494320949615832335}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.049751237, y: 0.08064548}
-  m_AnchorMax: {x: 0.18407962, y: 0.91935545}
+  m_AnchorMin: {x: 0.0665423, y: 0.1854842}
+  m_AnchorMax: {x: 0.1672886, y: 0.8145167}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1231,6 +1231,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1804053572529138738}
     m_Modifications:
+    - target: {fileID: 9022066201230134540, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: hoverScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 449946761833905856, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -1565,6 +1569,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1804053572529138738}
     m_Modifications:
+    - target: {fileID: 9022066201230134540, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: hoverScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_Name
       value: Settings Button
@@ -2102,6 +2110,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6140813957910274724}
     m_Modifications:
+    - target: {fileID: 9022066201230134540, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: hoverScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_Name
       value: "\uD06C\uB808\uB527 Button"
@@ -2223,6 +2235,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1804053572529138738}
     m_Modifications:
+    - target: {fileID: 9022066201230134540, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
+      propertyPath: hoverScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 481319408827581534, guid: 006905519f1e02d488c2d811a47d17a3, type: 3}
       propertyPath: m_Name
       value: Quit Button

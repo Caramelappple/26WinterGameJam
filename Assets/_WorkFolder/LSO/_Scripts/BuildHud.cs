@@ -41,6 +41,7 @@ public sealed class BuildHud : MonoBehaviour
 
     [Header("습격")]
     [SerializeField] private RaidSystem raidSystem;
+    [SerializeField] private StageSystem stageSystem;
     [SerializeField] private Button dayButton;
     [SerializeField] private TMP_Text dayLabel;
     [SerializeField] private TMP_Text raidLabel;
@@ -205,12 +206,12 @@ public sealed class BuildHud : MonoBehaviour
     {
         coinLabel.text = economy.Coins.ToString();
         incomeLabel.text = $"+{economy.NextIncome}";
-        waveLabel.text = $"WAVE  {economy.Day} / {raidSystem.WaveCount}";
+        waveLabel.text = $"STAGE {stageSystem.Number}   WAVE {economy.Day} / {raidSystem.WaveCount}";
     }
 
     private void RefreshRaid()
     {
-        bool isReady = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
+        bool isReady = raidSystem.IsReady;
         dayButton.interactable = isReady;
         dayLabel.text = GetRaidText();
 
@@ -249,6 +250,7 @@ public sealed class BuildHud : MonoBehaviour
     {
         if (raidSystem.IsWon) return "VICTORY";
         if (raidSystem.IsLost) return "DEFEAT";
+        if (raidSystem.IsStageCleared) return "STAGE CLEAR";
 
         return raidSystem.IsBattle ? "IN BATTLE" : "START WAVE";
     }

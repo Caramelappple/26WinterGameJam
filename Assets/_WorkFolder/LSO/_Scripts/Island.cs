@@ -20,6 +20,7 @@ public sealed class Island : MonoBehaviour
     private Bounds _bounds;
 
     public RectInt Area { get; private set; }
+    public IReadOnlyList<TerrainSO> Terrains => terrains;
     public float WaterHeight => water.position.y;
     public IReadOnlyCollection<IslandTile> Tiles => _tiles.Values;
 
@@ -27,7 +28,12 @@ public sealed class Island : MonoBehaviour
     {
         _grid = GetComponent<Grid>();
         _colliders = ground.GetComponentsInChildren<Collider>();
+        ReadGround();
+    }
 
+    //원래 있던 칸은 건물이 쓰고 있어서 그대로 두고 새로 생긴 칸만 더한다
+    public void ReadGround()
+    {
         _bounds = _colliders[0].bounds;
         foreach (Collider part in _colliders)
             _bounds.Encapsulate(part.bounds);
@@ -41,6 +47,8 @@ public sealed class Island : MonoBehaviour
 
     public bool TryGetTile(Vector3 position, out IslandTile tile) => TryGetTile(GetCell(position), out tile);
 
+    public bool IsLand(Vector3 position) => GetHeight(position) > WaterHeight;
+
     private Vector2Int GetCell(Vector3 position) => (Vector2Int)_grid.WorldToCell(position);
 
     private void CreateTiles()
@@ -48,6 +56,8 @@ public sealed class Island : MonoBehaviour
         foreach (Vector2Int cell in Area.allPositionsWithin)
         {
             Vector3 center = _grid.GetCellCenterWorld((Vector3Int)cell);
+            if (_tiles.ContainsKey(cell)) continue;
+
             center.y = GetHeight(center);
             if (center.y <= water.position.y) continue;
 

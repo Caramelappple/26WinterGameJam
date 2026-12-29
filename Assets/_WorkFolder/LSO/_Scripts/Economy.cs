@@ -71,6 +71,14 @@ public sealed class Economy : MonoBehaviour
         Notify();
     }
 
+    //건물은 그대로 두고 날짜만 처음으로 돌린다
+    public void StartStage()
+    {
+        Day = 1;
+        Coins += NextIncome;
+        Notify();
+    }
+
     public BuildingStats GetStats(Building building)
         => SynergyNetwork.GetStats(new Placement(building.Source, building.Tile), _links);
 

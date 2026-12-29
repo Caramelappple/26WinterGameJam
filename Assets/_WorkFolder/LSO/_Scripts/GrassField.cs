@@ -20,6 +20,8 @@ public sealed class GrassField : MonoBehaviour
     private const float EdgeMargin = 0.16f;
     private const float EdgeHeightStep = 0.09f;
     private const int EdgeSamples = 8;
+    //이보다 작은 풀밭에는 심지 않는다
+    private const int MinLawnPoints = 200;
 
     private static readonly int CellMapId = Shader.PropertyToID("_CellMap");
     private static readonly int AreaId = Shader.PropertyToID("_Area");
@@ -73,6 +75,18 @@ public sealed class GrassField : MonoBehaviour
         Destroy(_mesh);
         Destroy(_material);
         Destroy(_cellMap);
+    }
+
+    //넓어진 땅까지 다시 심는다
+    public void Replant()
+    {
+        _vertices.Clear();
+        _roots.Clear();
+        _blades.Clear();
+        _triangles.Clear();
+        Destroy(_mesh);
+        CreateMesh();
+        Refresh();
     }
 
     private void HandleChanged(Building building) => Refresh();
@@ -161,13 +175,13 @@ public sealed class GrassField : MonoBehaviour
             AddBlade(root, size * Mathf.Lerp(0.75f, 1.2f, Next(random)), hill, random);
     }
 
-    // 바위 턱에도 풀 레이어가 칠해져 있어서, 비탈에 끊기지 않고 가장 넓게 이어진 풀밭만 남긴다
+    // 바위 턱에도 풀 레이어가 칠해져 있어서, 비탈에 끊기지 않고 넓게 이어진 풀밭만 남긴다
     private void FindLawn()
     {
         int depth = _weights.GetLength(0);
         int width = _weights.GetLength(1);
         bool[,] visited = new bool[depth, width];
-        List<Vector2Int> largest = new();
+        _lawn = new bool[depth, width];
         Stack<Vector2Int> open = new();
 
         for (int z = 0; z < depth; z++)
@@ -193,13 +207,12 @@ public sealed class GrassField : MonoBehaviour
                     open.Push(point + Vector2Int.down);
                 }
 
-                if (region.Count > largest.Count) largest = region;
+                if (region.Count < MinLawnPoints) continue;
+
+                foreach (Vector2Int point in region)
+                    _lawn[point.y, point.x] = true;
             }
         }
-
-        _lawn = new bool[depth, width];
-        foreach (Vector2Int point in largest)
-            _lawn[point.y, point.x] = true;
     }
 
     private bool CanGrow(int x, int z)

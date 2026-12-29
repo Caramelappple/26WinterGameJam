@@ -197,7 +197,22 @@ public sealed class BuildHud : MonoBehaviour
             _arrowTween?.Goto(ArrowTime * 0.5f);
 
         RaidSO raid = raidSystem.NextRaid;
-        raidLabel.text = isReady ? $"{GetDirectionName(raid.Direction)}쪽 {raid.ShipCount}척" : "";
+        raidLabel.text = isReady ? $"{GetWhereText()} {raid.ShipCount}{raid.Ship.Unit}" : "";
+    }
+
+    private string GetWhereText()
+    {
+        IReadOnlyList<RaidDirection> directions = raidSystem.NextDirections;
+        if (directions.Count == 4) return "사방";
+
+        _text.Clear();
+        foreach (RaidDirection direction in directions)
+        {
+            if (_text.Length > 0) _text.Append('·');
+            _text.Append(GetDirectionName(direction));
+        }
+
+        return _text.Append('쪽').ToString();
     }
 
     private string GetRaidText()

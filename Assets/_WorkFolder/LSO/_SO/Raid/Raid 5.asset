@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6fe3e6c16842f049b6c6976bdf5bdce, type: 3}
   m_Name: Raid 5
   m_EditorClassIdentifier: Assembly-CSharp::RaidSO
-  <Direction>k__BackingField: 1
-  <ShipCount>k__BackingField: 10
-  <ShipHealth>k__BackingField: 44
-  <SpawnInterval>k__BackingField: 1.15
-  <ShotDamage>k__BackingField: 2
+  <Ship>k__BackingField: {fileID: 11400000, guid: 61fc0dd9533fa1940ad9424f83e0777f, type: 2}
+  <SpawnInterval>k__BackingField: 1.4
+  <Approach>k__BackingField: 0
+  direction: 2
+  count: 6
+  groups: 

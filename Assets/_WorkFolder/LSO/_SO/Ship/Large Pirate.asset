@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14461b2953255c640bee02d4a2fd3b46, type: 3}
+  m_Name: Large Pirate
+  m_EditorClassIdentifier: Assembly-CSharp::ShipSO
+  <Prefab>k__BackingField: {fileID: 4339555578033242336, guid: 77f9d4c511cf3fb4da72f1dfd91f4946, type: 3}
+  <Bounty>k__BackingField: 18
+  <Unit>k__BackingField: "\uCC99"
+  <Health>k__BackingField: 150
+  <Damage>k__BackingField: 1
+  <Accuracy>k__BackingField: 0.5
+  <DodgeChance>k__BackingField: 0
+  <MoveSpeed>k__BackingField: 2
+  <SpawnDistance>k__BackingField: 6
+  <AnchorDistance>k__BackingField: 1.5
+  <AngleSpread>k__BackingField: 35
+  <FireLead>k__BackingField: 0
+  <MinFirstDelay>k__BackingField: 0.2
+  <MaxFirstDelay>k__BackingField: 1
+  <FireInterval>k__BackingField: 0.7

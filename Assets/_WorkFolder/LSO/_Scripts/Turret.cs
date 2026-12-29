@@ -45,7 +45,7 @@ public sealed class Turret : MonoBehaviour
 
         foreach (Ship ship in _ships)
         {
-            if (ship.Health == target || GetDistance(target.transform.position, ship.transform.position) > _source.SplashRadius) continue;
+            if (!ship.Health.IsAlive || ship.Health == target || GetDistance(target.transform.position, ship.transform.position) > _source.SplashRadius || ship.TryDodge()) continue;
 
             ship.Health.TakeDamage(_source.SplashDamage);
         }

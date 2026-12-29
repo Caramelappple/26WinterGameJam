@@ -15,19 +15,27 @@ public sealed class RaidArrow : MonoBehaviour
     [SerializeField] private float swing = 0.3f;
     [SerializeField] private float swingTime = 0.6f;
 
-    private Transform _pivot;
+    private readonly Transform[] _pivots = new Transform[4];
 
     private void Awake()
     {
-        _pivot = new GameObject("Raid Arrow Pivot").transform;
-        _pivot.SetParent(transform);
-        _pivot.gameObject.SetActive(false);
+        for (int i = 0; i < _pivots.Length; i++)
+            _pivots[i] = CreateArrow();
+    }
 
-        Transform arrow = Instantiate(arrowPrefab, _pivot).transform;
+    private Transform CreateArrow()
+    {
+        Transform pivot = new GameObject("Raid Arrow Pivot").transform;
+        pivot.SetParent(transform);
+        pivot.gameObject.SetActive(false);
+
+        Transform arrow = Instantiate(arrowPrefab, pivot).transform;
         arrow.DOLocalMoveZ(swing, swingTime)
             .SetEase(Ease.InOutSine)
             .SetLoops(-1, LoopType.Yoyo)
             .SetLink(arrow.gameObject);
+
+        return pivot;
     }
 
     private void OnEnable() => raidSystem.OnChanged += Refresh;
@@ -44,11 +52,17 @@ public sealed class RaidArrow : MonoBehaviour
     private void Refresh()
     {
         bool isReady = !raidSystem.IsBattle && !raidSystem.IsWon && !raidSystem.IsLost;
-        _pivot.gameObject.SetActive(isReady);
-        if (!isReady) return;
 
-        Vector3 direction = RaidSystem.GetHeading((int)raidSystem.NextRaid.Direction * 90f);
-        Vector3 position = raidSystem.GetAnchor(direction) + direction * offset + Vector3.up * height;
-        _pivot.SetPositionAndRotation(position, Quaternion.LookRotation(direction));
+        for (int i = 0; i < _pivots.Length; i++)
+        {
+            bool isShown = isReady && i < raidSystem.NextDirections.Count;
+            _pivots[i].gameObject.SetActive(isShown);
+            if (!isShown) continue;
+
+            Vector3 direction = RaidSystem.GetHeading((int)raidSystem.NextDirections[i] * 90f);
+            Vector3 position = raidSystem.GetAnchor(direction, raidSystem.NextRaid.Ship.AnchorDistance)
+                + direction * offset + Vector3.up * height;
+            _pivots[i].SetPositionAndRotation(position, Quaternion.LookRotation(direction));
+        }
     }
 }

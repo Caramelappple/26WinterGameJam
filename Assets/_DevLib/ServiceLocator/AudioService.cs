@@ -191,6 +191,9 @@ namespace DevLib.ServiceLocator
         // =========================================================
 
         public void PlaySfx(SoundClipSO clipData, int channel = 0)
+            => PlaySfx(clipData, channel, 1f);
+
+        public void PlaySfx(SoundClipSO clipData, int channel, float gain)
         {
             if (_pool == null || clipData == null) return;
 
@@ -214,7 +217,7 @@ namespace DevLib.ServiceLocator
 
             player.OnSoundFinished += HandleSoundFinish;
 
-            player.PlaySound(clipData);
+            player.PlaySound(clipData, gain);
         }
 
         public void StopSfx(int channel)

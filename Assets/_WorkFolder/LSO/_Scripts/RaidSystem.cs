@@ -91,6 +91,7 @@ public sealed class RaidSystem : MonoBehaviour
         if (!IsReady) return;
 
         IsBattle = true;
+        Sfx.Play(SfxId.Wind);
         buildSystem.IsLocked = true;
         RemoveEnemies();
         ArmTurrets();
@@ -410,11 +411,13 @@ public sealed class RaidSystem : MonoBehaviour
         else if (stageSystem.HasNext)
         {
             IsStageCleared = true;
+            Sfx.Play(SfxId.Victory);
             MoveStage().Forget();
         }
         else
         {
             IsWon = true;
+            Sfx.Play(SfxId.Victory);
             clearChannel.Raise(CalculateScore());
         }
 
@@ -455,6 +458,7 @@ public sealed class RaidSystem : MonoBehaviour
     private void EndBattle()
     {
         IsBattle = false;
+        Sfx.StopLoop(SfxId.Wind);
         _incoming.Clear();
 
         foreach (Turret turret in _turrets)
@@ -478,6 +482,7 @@ public sealed class RaidSystem : MonoBehaviour
         }
 
         Shot shot = (Shot)PoolManager.Instance.Pop(cannonball.ItemName);
+        Sfx.Play(SfxId.Cannon);
         if (Random.value < ship.Source.Accuracy)
             shot.Launch(ship.NextMuzzle(), lighthouse.Health, ship.Source.Damage);
         else
@@ -494,7 +499,11 @@ public sealed class RaidSystem : MonoBehaviour
         return point;
     }
 
-    private void HandleSunk(Enemy enemy) => economy.Earn(enemy.Bounty);
+    private void HandleSunk(Enemy enemy)
+    {
+        Sfx.Play(SfxId.Sink);
+        economy.Earn(enemy.Bounty);
+    }
 
     private void HandleLost()
     {
@@ -509,6 +518,7 @@ public sealed class RaidSystem : MonoBehaviour
                 tentacle.enabled = false;
         }
 
+        Sfx.Play(SfxId.Defeat);
         failChannel.Raise(CalculateScore());
         OnChanged?.Invoke();
     }

@@ -116,6 +116,7 @@ public sealed class BuildController : MonoBehaviour
         _selected = source;
         grid.Show(source);
         CreatePreview(source);
+        Sfx.Play(SfxId.Select);
         OnSelected?.Invoke(source);
     }
 
@@ -178,6 +179,7 @@ public sealed class BuildController : MonoBehaviour
                 return;
             }
 
+            Sfx.Play(SfxId.Invalid);
             toastChannel.Raise(GetMessage(result));
         }
 
@@ -218,6 +220,7 @@ public sealed class BuildController : MonoBehaviour
         if (!CanInteract || !_selected) return;
 
         _yaw = Mathf.Repeat(_yaw + direction * RotateStep, 360f);
+        Sfx.Play(direction > 0f ? SfxId.RotateRight : SfxId.RotateLeft);
     }
 
     private Quaternion GetRotation() => Quaternion.Euler(0f, _yaw, 0f);
@@ -282,6 +285,9 @@ public sealed class BuildController : MonoBehaviour
 
     private void Pick(Building building, Lighthouse lighthouse = null)
     {
+        if ((building && _picked != building) || (lighthouse && _pickedLighthouse != lighthouse))
+            Sfx.Play(SfxId.Select);
+
         if (_picked != building)
         {
             _picked = building;

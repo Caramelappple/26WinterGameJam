@@ -13,6 +13,7 @@ public sealed class Turret : MonoBehaviour
     private const float RecoilTime = 0.22f;
 
     [SerializeField] private PoolItemSO shot;
+    [SerializeField] private SfxId fireSound = SfxId.Arrow;
     [SerializeField] private float muzzleHeight = 1f;
     [SerializeField] private Transform head;
 
@@ -33,6 +34,7 @@ public sealed class Turret : MonoBehaviour
         _cooldown = _stats.Delay;
         if (head) Recoil();
         Shot bullet = (Shot)PoolManager.Instance.Pop(shot.ItemName);
+        Sfx.Play(fireSound);
         Vector3 muzzle = transform.position + Vector3.up * muzzleHeight;
         if (Random.value > target.HitChance)
             bullet.LaunchMiss(muzzle, GetMissPoint(muzzle, target.transform.position));

@@ -68,16 +68,15 @@ public sealed class Economy : MonoBehaviour
     public void CompleteRaid()
     {
         Day++;
-        Coins += NextIncome;
-        Notify();
+        Earn(NextIncome);
     }
 
     //건물은 그대로 두고 날짜만 처음으로 돌린다
     public void StartStage()
     {
         Day = 1;
-        Coins += NextIncome;
-        Notify();
+        if (NextIncome > 0) Sfx.Play(SfxId.Income);
+        Earn(NextIncome);
     }
 
     public void Restore(int coins, int day)
@@ -140,7 +139,9 @@ public sealed class Economy : MonoBehaviour
     private void HandleRemoved(Building building)
     {
         _placements.RemoveAll(placement => placement.Source == building.Source && placement.Tile.Cell == building.Tile.Cell);
-        Coins += Mathf.FloorToInt(building.Price * refundRatio);
+        int refund = Mathf.FloorToInt(building.Price * refundRatio);
+        Coins += refund;
+        if (refund > 0) Sfx.Play(SfxId.Coin);
         Refresh();
     }
 

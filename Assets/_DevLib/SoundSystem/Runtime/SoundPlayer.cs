@@ -33,6 +33,7 @@ namespace DevLib.SoundSystem.Runtime
 
         /// <summary>지금 소리를 내고 있는지. 풀이 상태를 볼 때 쓴다.</summary>
         public bool IsPlaying => _audioSource != null && _audioSource.isPlaying;
+        public SoundClipSO CurrentClip { get; private set; }
 
         private void Awake()
         {
@@ -44,7 +45,9 @@ namespace DevLib.SoundSystem.Runtime
             if (_audioSource == null) _audioSource = GetComponent<AudioSource>();
         }
 
-        public void PlaySound(SoundClipSO clipData)
+        public void PlaySound(SoundClipSO clipData) => PlaySound(clipData, 1f);
+
+        public void PlaySound(SoundClipSO clipData, float gain)
         {
             EnsureSource();
 
@@ -69,7 +72,8 @@ namespace DevLib.SoundSystem.Runtime
                 _audioSource.outputAudioMixerGroup = musicGroup;
             }
 
-            _audioSource.volume = clipData.volume;
+            CurrentClip = clipData;
+            ApplyGain(gain);
             _audioSource.pitch = clipData.pitch;
 
             if (clipData.randomizePitch)
@@ -141,10 +145,17 @@ namespace DevLib.SoundSystem.Runtime
             OnSoundFinished?.Invoke(this);
         }
 
+        public void ApplyGain(float gain)
+        {
+            if (CurrentClip && _audioSource)
+                _audioSource.volume = CurrentClip.Volume * gain;
+        }
+
         public void ForceStopSound()
         {
             // 돌고 있는 타이머를 무효로 만든다. 안 그러면 다음에 빌려 쓸 때 끊긴다.
             _playToken++;
+            CurrentClip = null;
 
             if (_audioSource != null) _audioSource.Stop();
         }

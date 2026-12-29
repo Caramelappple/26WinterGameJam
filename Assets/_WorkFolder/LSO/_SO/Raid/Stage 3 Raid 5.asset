@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Stage 3 Raid 5
   m_EditorClassIdentifier: Assembly-CSharp::RaidSO
   <Ship>k__BackingField: {fileID: 11400000, guid: 5b6a2711d275c444e92697dfd78b55e9, type: 2}
-  <SpawnInterval>k__BackingField: 4
+  <SpawnInterval>k__BackingField: 1.5
   <Approach>k__BackingField: 1
   direction: 0
   count: 0
-  groups: 010000000100000001000000
+  groups: 020000000200000001000000
   <Balloon>k__BackingField: {fileID: 11400000, guid: c55cb03554ee5b9459ceba4c3831303d, type: 2}
-  <BalloonCount>k__BackingField: 4
+  <BalloonCount>k__BackingField: 6
   <BalloonInterval>k__BackingField: 2
   <Airship>k__BackingField: {fileID: 11400000, guid: 34306c6069fee32428a056d22b78cb01, type: 2}
   <Notice>k__BackingField: 
